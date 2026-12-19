@@ -1,0 +1,127 @@
+# 鸿鹄易学 · GitCode 镜像发布流水线（腾讯云原生构建 CNB）
+#
+# 为什么由 CNB 执行，而不是 GitHub Actions 直接传：
+#   跨境直传已实测死路 —— GitHub runner（Azure 美西）→ file.gitcode.com 单流仅
+#   14 KB/s，2.6 GB 需 53 小时；8 路并发反而更慢（链路上并发即拥塞）。
+#   Cloudflare WARP 之类的海外代理出口会被 GitCode 的 CloudWAF 直接 418 拦截。
+#   唯一可行的是「境内出口」：CNB 托管 runner 在国内，拉 GitHub（走公共镜像）
+#   和推 GitCode OBS（同城或近网）都是国内段，整条链路几分钟到十几分钟。
+#
+# 触发方式（只允许 API 触发，不挂 push —— 平时改代码不该跑发布）：
+#   POST https://api.cnb.cool/<CNB_REPO>/-/build/start
+#        Authorization: Bearer <CNB_TOKEN>          （权限 repo-cnb-trigger:rw）
+#        {"event":"api_trigger_publish","branch":"main",
+#         "env":{"TAG":"v5.4.0"},"title":"GitCode mirror v5.4.0"}
+#   调用方 = GitHub Actions 的 desktop-build / dispatch-cnb job（见该 workflow）。
+#
+# 必需的环境变量（两种来源，二选一即可，脚本只读 $VAR 不关心来路）：
+#   a) GitHub 触发时随 env 一起下发 —— desktop-build / dispatch-cnb job 从仓库
+#      Secrets 取 GITCODE_TOKEN 放进 build/start 的 env 字段；
+#   b) 或在 CNB 仓库 设置 → 环境变量 里加密存一份（CNB 的 OpenAPI 没有环境变量
+#      接口，只能手填）。
+#   GITCODE_TOKEN      GitCode 个人访问令牌，上传附件用
+# 可选：
+#   GH_REPO            默认 HONGHUTECHNOLOGY/honghueasystudy
+#   GH_MIRROR          追加一个首选镜像前缀（仍会参与探速），默认只用内置候选池
+#   FETCH_PARALLEL     下载连接数，默认 6（开到 12 会触发镜像 429，反而更慢）
+#   FETCH_CHUNK_MB     分片大小，默认 8
+#   FETCH_MIN_BPS      速率阈值 KB/s，低于即熔断换源，默认 200
+#   UPLOAD_CONCURRENCY 上传并发，默认 6
+#
+# 清单回写由调用方（GitHub 的 dispatch-cnb job）在本流水线成功后派发，
+# 这样 CNB 侧不需要持有 GitHub 令牌 —— 少一个长期凭据，少一处泄露面。
+#
+# 顺序即安全边界：本流水线全部成功（附件逐字节校验通过）后，调用方才派发
+# update-manifest。它的探链是 fail-closed —— 任一源缺包就拒绝写清单，所以
+# 「用户看到更新」等价于「GitHub 与 GitCode 两边都能下载」。
+main:
+  api_trigger_publish:
+    - name: mirror-gitcode
+      runner:
+        tags: cnb:arch:amd64
+        # 4 核：上传是网络瓶颈，不需要更多核；4 核 × 15 分钟 ≈ 1 核时，
+        # 每月 160 核时免费额度够跑上百次发版
+        cpus: 4
+      docker:
+        image: node:20
+      stages:
+        - name: 环境检查
+          timeout: 5m
+          script: |
+            set -eu
+            REPO="${GH_REPO:-HONGHUTECHNOLOGY/honghueasystudy}"
+            if [ -z "${TAG:-}" ]; then
+              echo "缺少 TAG 环境变量（应为 Release tag，如 v5.4.0）"
+              exit 1
+            fi
+            echo "tag=$TAG  repo=$REPO"
+            echo "CNB 构建号：${CNB_BUILD_ID:-unknown}"
+            node -v
+            git --version
+            curl --version | head -1
+            if [ -z "${GITCODE_TOKEN:-}" ]; then
+              echo "缺少 GITCODE_TOKEN（CNB 仓库 设置 → 环境变量，或触发时由 env 下发）"
+              exit 1
+            fi
+
+        # 从 GitHub Release 拉全部附件。境内直连 github.com 时通时不通，
+        # 所以脚本先对每个候选镜像做 4MB 探速，只用测出来真的快的那几个；
+        # 大文件再按 8MB 切片、多连接并发下载（分数个源），把带宽叠起来。
+        # 实测单源单流 0.07~1.7 MB/s，6 连接并发能到 3~6 MB/s；并发开到 12 反而
+        # 掉速（镜像会回 429），所以别盲目调大 FETCH_PARALLEL。
+        - name: 拉取 GitHub Release 附件
+          timeout: 60m
+          script: |
+            set -eu
+            REPO="${GH_REPO:-HONGHUTECHNOLOGY/honghueasystudy}"
+            node scripts/fetch-release-assets.js \
+              --tag "$TAG" \
+              --repo "$REPO" \
+              --out artifacts \
+              --parallel "${FETCH_PARALLEL:-6}" \
+              --chunk-size "${FETCH_CHUNK_MB:-8}" \
+              --min-bps "${FETCH_MIN_BPS:-200}"
+            echo "--- 下载完成 ---"
+            ls -lh artifacts/ | tail -20
+
+        # 上传到 GitCode Release。脚本幂等：GitCode 上已存在且大小一致的附件自动跳过，
+        # 所以重跑只补缺的，不会重复传 2.6 GB。
+        # --upload-ips 4：对 OBS 端点解析出的多条 A 记录做握手计时取最快的几条，
+        #   线路绕路时能明显改善；DNS 只给一条时自动跳过。
+        #
+        # 注意：CNB 的 script 由 sh（dash）执行 —— 没有数组、没有 [[ ]]，也**不会**
+        # 因为文件来自 node:20 镜像就变成 bash。最早这行写的是 FILES=() + ${FILES[@]}，
+        # 直接报 `Syntax error: "(" unexpected`，上传阶段 0.1 秒就死。
+        # 所以参数一律用位置参数累积（set -- "$@" ...），既 POSIX 又能保住路径引用。
+        - name: 上传到 GitCode Release
+          timeout: 90m
+          script: |
+            set -eu
+            set -- \
+              --tag "$TAG" \
+              --name "$TAG" \
+              --concurrency "${UPLOAD_CONCURRENCY:-6}" \
+              --upload-ips 4 \
+              --purge-stale \
+              --require-token
+            # 说明正文由 desktop-build 生成并传上 Release；老版本没有则退回自动正文
+            if [ -f artifacts/release-notes.md ]; then
+              set -- "$@" --notes-file artifacts/release-notes.md
+            else
+              echo "该 Release 没有 release-notes.md，GitCode 侧使用默认正文"
+            fi
+            COUNT=0
+            for f in artifacts/*.exe artifacts/*.exe.blockmap artifacts/*.dmg artifacts/*.AppImage artifacts/*.deb \
+                     artifacts/*.rpm artifacts/app-*.zip artifacts/*.zip.sha256 artifacts/extension.zip; do
+              if [ -f "$f" ]; then
+                set -- "$@" --file "$f"
+                COUNT=$((COUNT + 1))
+              fi
+            done
+            if [ "$COUNT" -eq 0 ]; then
+              echo "没有可同步的附件（安装包 / 扩展均缺失）"
+              exit 1
+            fi
+            echo "待同步 $COUNT 个附件 → GitCode $TAG"
+            node scripts/publish-to-gitcode.js "$@"
+            echo "GitCode 附件已就位，等调用方派发 update-manifest 回写清单"

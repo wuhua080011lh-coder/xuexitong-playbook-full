@@ -1,0 +1,87 @@
+name: Release PR
+
+# 仅手动触发：GitHub → Actions → Release PR → Run workflow
+# 运行后 release-please 扫描 main 分支自上次发布以来的提交，
+# 自动计算版本号（feat→minor / fix→patch / BREAKING→major）并创建/更新 Release PR
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write # 显式派发 release-tag.yml 需要
+
+jobs:
+  release-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          default-branch: main # 明确对 main 分支维护 Release PR
+          skip-github-release: true # 只创建 PR，不创建 Release
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # 「一键发版」：PR 创建后直接设置自动合并，检查通过即合入；
+      # 合入后显式派发 release-tag.yml 建 Release 并派发 desktop-build。
+      # 关键：GITHUB_TOKEN 完成的合并，其 pull_request 事件因 GitHub 防递归规则
+      # 不会触发 release-tag.yml，所以这里必须轮询等合并后用 workflow_dispatch
+      # （豁免事件）显式派发。人工在 PR 页面合并则事件正常触发，无需本步骤。
+      # 仓库未开启 Allow auto-merge 或分支保护要求人工审批时只告警不失败，
+      # 此时需要人到 Pull requests 页面手动点合并。
+      - name: Auto-merge release PR
+        if: ${{ steps.release.outputs.prs != '' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          PRS=$(echo '${{ steps.release.outputs.prs }}' | jq -r '.[].number' 2>/dev/null)
+          if [ -z "$PRS" ]; then
+            # 本次没有新建 PR（如上次运行已创建），兜底找 open 状态的 autorelease PR
+            PRS=$(gh pr list --state open --label "autorelease: pending" --json number -q '.[].number')
+          fi
+          if [ -z "$PRS" ]; then
+            echo "没有待处理的 Release PR"
+            exit 0
+          fi
+          for pr in $PRS; do
+            if gh pr merge "$pr" --auto --squash; then
+              echo "PR #$pr 已设置自动合并"
+            else
+              echo "::warning::PR #$pr 无法设置自动合并 —— 需要在仓库 Settings 勾选 Allow auto-merge，且分支保护未要求人工审批；请到 Pull requests 手动合并（人工合并会自动触发后续流程）"
+            fi
+          done
+
+          # 轮询等待合并（每 15s 一次，最多 10 分钟），合并后显式派发 Release Tag
+          #
+          # 坑：`gh pr view --json` 的字段表里**没有 merged（布尔）**，只有 mergedAt/mergedBy。
+          # 早期写成 `--json state,merged`，命令每次都报 Unknown JSON field，被 2>/dev/null
+          # 和 `|| echo unknown` 吞掉 → state 永远 unknown → 循环跑满 10 分钟走「超时」分支
+          # → 从不派发，但步骤本身仍是 success（run 显示绿色，实际发版链断了）。
+          # 现改为判 state + mergedAt，并在超时后再补查一次。
+          for pr in $PRS; do
+            merged=0
+            state=""
+            for i in $(seq 1 40); do
+              state=$(gh pr view "$pr" --json state,mergedAt -q '.state + "/" + (if .mergedAt then "true" else "false" end)' 2>/dev/null || echo unknown)
+              if [ "$state" = "MERGED/true" ]; then merged=1; break; fi
+              if [ "$state" = "CLOSED/false" ]; then break; fi
+              sleep 15
+            done
+            # 循环退出后再确认一次：最后一次 sleep 期间完成的合并不该被漏掉
+            if [ "$merged" != "1" ]; then
+              state=$(gh pr view "$pr" --json state,mergedAt -q '.state + "/" + (if .mergedAt then "true" else "false" end)' 2>/dev/null || echo unknown)
+              if [ "$state" = "MERGED/true" ]; then merged=1; fi
+            fi
+            if [ "$merged" = "1" ]; then
+              echo "PR #$pr 已合并，派发 Release Tag workflow"
+              # 不加 || true：派发失败就让整个 run 失败，别让「绿色但没派发」再发生
+              gh workflow run release-tag.yml --ref main --repo "$GH_REPO"
+            elif [ "$state" = "CLOSED/false" ]; then
+              echo "::warning::PR #$pr 被关闭且未合并，跳过派发（state=$state）"
+            else
+              echo "::warning::等待 PR #$pr 合并超时（10 分钟，state=$state）。注意：若 PR 是 auto-merge 合掉的，merge 事件由 GITHUB_TOKEN 产生，会被防递归规则拦住、不会自动触发 Release Tag —— 需要到 Actions 手动 dispatch release-tag.yml"
+            fi
+          done

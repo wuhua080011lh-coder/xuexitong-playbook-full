@@ -1,0 +1,27 @@
+{
+	"name": "@honghu-desktop/common",
+	"version": "0.0.1",
+	"description": "common package of honghueasystudy-desktop",
+	"main": "./lib/index.js",
+	"types": "./lib/index.d.ts",
+	"scripts": {
+		"tsc": "tsc",
+		"build": "tsc"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/HONGHUTECHNOLOGY/honghueasystudy.git"
+	},
+	"keywords": [
+		"typescript"
+	],
+	"author": "honghutechnology",
+	"license": "MIT",
+	"bugs": {
+		"url": "https://github.com/HONGHUTECHNOLOGY/honghueasystudy/issues"
+	},
+	"homepage": "https://github.com/HONGHUTECHNOLOGY/honghueasystudy#readme",
+	"dependencies": {
+		"axios": "^0.25.0"
+	}
+}

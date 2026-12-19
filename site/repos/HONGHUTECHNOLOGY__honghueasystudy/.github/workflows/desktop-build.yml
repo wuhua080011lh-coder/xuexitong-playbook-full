@@ -1,0 +1,642 @@
+name: Desktop Build (win/mac/linux)
+
+on:
+  workflow_dispatch:
+    # 发布链（上传 GitHub Release / 回写更新清单）仅在 tag 触发时执行；
+    # 若发布步骤失败，修复后可从 main 手动 dispatch 并在 tag 里填版本号重跑发布链，
+    # 不必重新构建（build 矩阵照常跑，产物一致）。
+    # GitCode 镜像不在 GitHub runner 上做（跨境直传实测 14 KB/s，2.6 GB 要 53 小时），
+    # 改为派发给腾讯云原生构建（CNB，境内 runner），配置见仓库根 .cnb.yml。全链仍是自动：
+    #   - upload-release 成功收尾后，dispatch-cnb job 同步 main 到 CNB 并调
+    #     POST /-/build/start（api_trigger_publish），本 workflow 几十秒内结束
+    #   - CNB 上：镜像下载 GitHub Release → 上传 GitCode OBS → 派发 update-manifest.yml
+    #     回写清单（探链 fail-closed，GitHub / GitCode 任一附件缺失都拒绝写清单，
+    #     正好保证「两边都能下载」才让用户看到更新提示）
+    inputs:
+      tag:
+        description: "发布目标 tag（如 v5.2.0），留空则只在 tag 触发时发布"
+        required: false
+        default: ""
+      skip_build:
+        description: "复用已有产物、跳过三平台构建（发布步骤失败后重跑用，需填 artifact_run_id）"
+        type: boolean
+        default: false
+      artifact_run_id:
+        description: "要复用产物的 run id（skip_build 勾选时必填）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  # write 同时覆盖 read：skip_build 要跨 run 读产物（download-artifact run-id），
+  # dispatch 链路里 update-manifest 也要靠它（见各 workflow 的 permissions）
+  actions: write
+
+concurrency:
+  group: desktop-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # 浏览器扩展：构建内置扩展并打包 extension.zip。
+  # 由 release-tag.yml 在 Release 创建后随桌面端矩阵一并自动触发；
+  # 产物与桌面安装包一起上传到同一 GitHub Release。
+  build-extension:
+    runs-on: ubuntu-latest
+    # skip_build 用于发布步骤失败后只重跑发布链（产物从指定 run 复用）
+    if: ${{ !inputs.skip_build }}
+    # 扩展与桌面端/用户脚本版本线各自独立（扩展版本源 = 根 package.json，
+    # 构建时 syncManifestVersion 注入 extension/manifest.json），
+    # 把构建产物的实际版本传给 upload-release 用于下载列表标注
+    outputs:
+      ext_version: ${{ steps.ext_version.outputs.version }}
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/pnpm/store
+            ~/AppData/Local/pnpm/store
+            ~/Library/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build extension
+        run: pnpm build:ext
+
+      # scripts/pack-extension.js：zip 根目录直接是 manifest.json / background.js /
+      # content / lib / icon / _locales，解压即可「加载已解压的扩展程序」
+      - name: Pack extension.zip
+        run: pnpm pack:ext
+
+      - name: Upload extension.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-zip
+          path: extension/extension.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Read extension version
+        id: ext_version
+        run: echo "version=$(node -p "require('./extension/manifest.json').version")" >> "$GITHUB_OUTPUT"
+
+  build:
+    if: ${{ !inputs.skip_build }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Windows x64
+          - os: windows-latest
+            platform: win
+            arch: x64
+
+          # macOS ARM64（Apple Silicon 原生）
+          - os: macos-latest
+            platform: mac
+            arch: arm64
+
+          # macOS x64（Intel）：GitHub 已无 Intel runner，在 arm64 机器上交叉编译
+          - os: macos-latest
+            platform: mac
+            arch: x64
+
+          # Linux x64
+          # 必须钉 24.04：ubuntu-latest 自 2026-11 起指向 26.04（rpm 6.0.1），
+          # 而 electron-builder 23.6.0 自带的 fpm 1.9.3 与 rpm 6 不兼容 ——
+          # 连「单文件 + ASCII 路径」的最小目录都会 rpmbuild exit 1（CI 实测），
+          # 表现就是 AppImage/deb 成功、rpm 稳定失败。24.04 的 rpm 4.18 正常。
+          - os: ubuntu-24.04
+            platform: linux
+            arch: x64
+
+          # Linux ARM64（原生 arm64 runner；QEMU 下全量桌面打包过慢，不设仿真回退。
+          # 不内置 Chrome：CfT 自 153 起才提供 linux-arm64 包，与内置浏览器锁定的 137
+          # 版本策略冲突，chrome.install.js 会跳过下载/打包并保留空目录；
+          # 仅产出 AppImage：deb/rpm 依赖的 fpm 工具无 arm64 预编译包（x86 二进制
+          # Exec format error），build-app.js 对 linux-arm64 限定 --linux AppImage；
+          # OCR 资源由下方「Fetch Linux OCR bundle」步骤从 GitHub Release
+          # （tag: ocr-linux，由 ocr-linux-build.yml 维护）拉取，Release 缺失时该步骤报错）
+          - os: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v4
+
+      # Linux OCR 纯内置：资源包超 git 单文件 100MB 限制不入库，
+      # 从 GitHub Release（ocr-linux-build.yml 维护的预发布 tag: ocr-linux）拉取对应架构 zip。
+      # Release 缺失时此处快速失败（提示先触发 OCR Linux Build），避免装完依赖才被守卫拦截。
+      # gh 在 checkout 后无需 GH_REPO；下载的 zip 即 ocr.zip 内容（ocr 二进制位于 zip 根）
+      - name: Fetch Linux OCR bundle
+        if: matrix.platform == 'linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download ocr-linux --pattern "ocr-linux-${{ matrix.arch }}.zip" --dir /tmp/ocr
+          mkdir -p honghueasystudy_desktop/bin/ocr/linux-${{ matrix.arch }}
+          mv /tmp/ocr/ocr-linux-${{ matrix.arch }}.zip honghueasystudy_desktop/bin/ocr/linux-${{ matrix.arch }}/ocr.zip
+          ls -lh honghueasystudy_desktop/bin/ocr/linux-${{ matrix.arch }}/
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Cache pnpm store
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/pnpm/store
+            ~/AppData/Local/pnpm/store
+            ~/Library/pnpm/store
+          key: ${{ runner.os }}-pnpm-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-
+
+      # 桌面端打包前需要先构建仓库根的内置扩展（extension/）
+      - name: Install root dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build extension
+        run: pnpm build:ext
+
+      - name: Install desktop dependencies
+        run: pnpm -C honghueasystudy_desktop install --frozen-lockfile
+
+      # 直连 gulp 流水线（tsc → build-app），不走 pnpm build 的 lint 前置门：
+      # 仓库既有 lint 债（default-langs.ts 超长行、bookmarks.vue no-void 等处）
+      # 使 eslint --fix 必然失败，且 prettier --write 会改写无关文件。
+      # 本步骤与本地已验证的打包路径完全一致。
+      - name: Build desktop app
+        run: |
+          pnpm -C honghueasystudy_desktop exec gulp -f ./scripts/tsc.js
+          if [ "${{ matrix.platform }}" != "mac" ]; then
+            pnpm -C honghueasystudy_desktop exec gulp -f ./scripts/build-app.js
+            exit 0
+          fi
+          # macOS 上 DMG 打包偶发 `hdiutil detach -force: Resource busy`：
+          # electron-builder 用 Finder/AppleScript 摆图标，Spotlight 又会索引新挂载的卷，
+          # 两者都可能让卷在卸载时仍被占用。做法：先关索引，失败则清理挂载卷后重试。
+          sudo mdutil -a -i off || true
+          for attempt in 1 2 3; do
+            echo "::group::mac 打包第 ${attempt} 次尝试"
+            if pnpm -C honghueasystudy_desktop exec gulp -f ./scripts/build-app.js; then
+              echo "::endgroup::"
+              exit 0
+            fi
+            echo "::endgroup::"
+            echo "::warning::mac 第 ${attempt} 次打包失败（多为 DMG 卸载被占用），清理后重试"
+            # 只清理本项目挂载的卷，绝不能碰系统盘
+            for v in /Volumes/鸿鹄*; do
+              [ -d "$v" ] && hdiutil detach -force "$v" || true
+            done
+            killall Finder 2>/dev/null || true
+            rm -rf honghueasystudy_desktop/packages/app/dist/mac \
+                   honghueasystudy_desktop/packages/app/dist/*.dmg || true
+            sleep 3
+          done
+          echo "::error::mac 打包连续 3 次失败，请查看上方 hdiutil 报错"
+          exit 1
+        env:
+          USE_HARD_LINKS: false
+          PLATFORM: ${{ matrix.platform }}
+          ARCH: ${{ matrix.arch }}
+
+      # 更新元数据：只写 update-meta.json（版本号 / tag 推导），不打就地更新包。
+      # 客户端自 3.3 起走「下载 setup.exe → 静默覆盖安装」，清单只读 installers；
+      # 旧的就地更新 zip（app-*.zip）只服务 <=3.2.0，那批用户已停止覆盖，
+      # 真要救时本地跑 `node scripts/pack-app-update.js --with-zip` 手动补传即可。
+      - name: Generate update metadata (Windows only)
+        if: matrix.platform == 'win'
+        run: node scripts/pack-app-update.js
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            honghueasystudy_desktop/packages/app/dist/*.exe
+            honghueasystudy_desktop/packages/app/dist/*.exe.blockmap
+            honghueasystudy_desktop/packages/app/dist/*.dmg
+            honghueasystudy_desktop/packages/app/dist/*.AppImage
+            honghueasystudy_desktop/packages/app/dist/*.deb
+            honghueasystudy_desktop/packages/app/dist/*.rpm
+            honghueasystudy_desktop/packages/app/dist/update/update-meta.json
+          if-no-files-found: error
+          retention-days: 7
+
+  # Release 发布：仅当以 tag 为 ref 触发时执行（release-tag.yml 在 Release 创建后
+  # 自动派发，或手动 dispatch 时填 tag）。把桌面端全部平台产物与 extension.zip
+  # 上传到该 tag 对应的 GitHub Release，并追加「桌面端与扩展下载」说明段落。
+  # 同时上传 assets-manifest.json（附件清单+sha256）与 release-notes.md：
+  # publish-gitcode.yml 用后者作为 GitCode Release 的正文（gh release download）；
+  # 前者供 scripts/fetch-release-assets.js、sync-release-to-gitcode.js 人工核对待传附件。
+  upload-release:
+    needs: [build, build-extension]
+    # always()：skip_build 时 build/build-extension 被跳过，默认语义会把本 job 一起跳过
+    if: ${{ always() && (startsWith(github.ref, 'refs/tags/') || inputs.tag != '') && needs.build.result != 'failure' && needs.build-extension.result != 'failure' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      # 检出仓库提供 git/gh 上下文（gh release 系列命令依赖仓库定位）
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag && 'main' || github.ref }}
+          sparse-checkout: |
+            README.md
+          sparse-checkout-cone-mode: false
+
+      - name: Download all build artifacts
+        if: ${{ !inputs.skip_build }}
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      # 复用历史 run 的产物（保留 7 天）：发布步骤失败重跑时不必再等三平台构建
+      - name: Download artifacts from previous run
+        if: ${{ inputs.skip_build }}
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+          run-id: ${{ inputs.artifact_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      # upload-artifact 保留 dist/ 目录结构：安装包在根、update-meta.json 在 update/ 子目录。
+      # 统一拍平，后面的 gh release upload / 下载链接生成 /
+      # GitCode 同步 / 清单脚本的全局匹配才能命中，也避免目录被当成附件上传。
+      - name: Flatten artifact directories
+        run: |
+          find artifacts -mindepth 2 -type f -exec mv {} artifacts/ \;
+          # 搬空后残留的空目录会让「遍历 artifacts/*」把它当成附件
+          find artifacts -mindepth 1 -type d -empty -delete
+          # 安装包统一用 ASCII 前缀：中文「鸿鹄易学-」在 GitCode 附件列表/OBS 对象名
+          # 里可能被吞掉或转码异常，且对用户无意义；清单脚本按 -setup-os-arch 解析，
+          # 前缀无关，改名安全。
+          for f in artifacts/鸿鹄易学-*; do
+            [ -f "$f" ] || continue
+            base=$(basename "$f")
+            mv "$f" "artifacts/honghueasystudy-${base#鸿鹄易学-}"
+          done
+          ls -lh artifacts/
+
+      - name: Upload artifacts to GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG_NAME=${{ inputs.tag || github.ref_name }}
+          TAG_NAME=${TAG_NAME#refs/tags/}
+          echo "Uploading artifacts to release: $TAG_NAME"
+          # 已有正式 Release（release-please 创建）就不建草稿，避免残留 untagged 草稿；
+          # 手动对 tag dispatch 且无 Release 时才补建草稿
+          gh release view "$TAG_NAME" >/dev/null 2>&1 || gh release create "$TAG_NAME" --draft --generate-notes
+          # 清掉历史命名残留（如 鸿鹄易学-* 上传后变成 -5.2.0-*）：
+          # --clobber 只覆盖同名，不删旧名，不清理会出现新旧两套安装包并存。
+          # 必须按 id 删：旧附件名以 - 开头（中文前缀被 GitHub 剥掉），
+          # gh 按名字删会把 -5.2.0-... 当成 flag 解析。
+          gh release view "$TAG_NAME" --json assets \
+            -q '.assets[] | "\(.id)\t\(.name)"' 2>/dev/null | while IFS=$'\t' read -r aid aname; do
+            if [ ! -f "artifacts/$aname" ]; then
+              echo "删除过期附件: $aname (id=$aid)"
+              gh api -X DELETE "repos/${GH_REPO}/releases/assets/$aid" || true
+            fi
+          done
+          # 只传文件：用 find 兜底，目录永远不会被当成附件
+          find artifacts -type f -print0 | xargs -0 gh release upload "$TAG_NAME" --clobber
+
+      # Release 说明 = 更新日志 + 使用方法 + 下载链接。方法排序：桌面端（最推荐）
+      # → Edge 商店 → 手动加载扩展；下载表格从 artifacts 动态生成（排除校验/清单文件），
+      # 每行同时给 GitCode（国内快）与 GitHub 两个链接。
+      - name: Append usage notes to release body
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME_RAW: ${{ inputs.tag || github.ref_name }}
+        run: |
+          TAG_NAME=${TAG_NAME_RAW#refs/tags/}
+          VER=${TAG_NAME#v}
+          REPO_FULL="$GH_REPO"
+
+          NOTES_FILE=/tmp/usage-notes.md
+          cat > "$NOTES_FILE" <<'NOTES'
+
+          ---
+
+          ## 📦 使用方法
+
+          **方法一**：下载系统对应桌面端安装包，安装后在桌面端创建浏览器，浏览器会自动注入扩展，并且桌面端支持辅助操控（适用于智慧树及中国大学 MOOC）。
+
+          **方法二**：使用 Edge 浏览器可直接访问扩展商店下载：[鸿鹄易学 Edge 扩展链接](https://microsoftedge.microsoft.com/addons/detail/%E9%B8%BF%E9%B9%A4%E6%98%93%E5%AD%A6/ocidllankdjkcieeefhgmgnkppcbdfhh)（更新可能不及时）
+
+          **方法三**：解压 `extension.zip` 后，在 Chrome/Edge 浏览器中打开扩展页面，开启开发者模式，点击加载已解压缩的扩展，选择解压后文件所在的文件夹即可添加扩展。
+          NOTES
+
+          # 下载表格：从产物目录动态生成（安装包 + extension.zip；排除校验/清单）
+          LINKS_FILE=/tmp/download-links.md
+          {
+            echo ''
+            echo '## ⬇️ 下载'
+            echo ''
+            echo '| 平台 | 下载 |'
+            echo '|---|---|'
+            for f in \
+              "honghueasystudy-${VER}-setup-win-x64.exe|Windows x64" \
+              "honghueasystudy-${VER}-setup-mac-arm64.dmg|macOS（Apple Silicon）" \
+              "honghueasystudy-${VER}-setup-mac-x64.dmg|macOS（Intel）" \
+              "honghueasystudy-${VER}-setup-linux-amd64.deb|Linux Debian/Ubuntu" \
+              "honghueasystudy-${VER}-setup-linux-x86_64.rpm|Linux Fedora/openSUSE" \
+              "honghueasystudy-${VER}-setup-linux-x86_64.AppImage|Linux 通用（x86_64）" \
+              "honghueasystudy-${VER}-setup-linux-arm64.AppImage|Linux 通用（arm64）" \
+              "extension.zip|浏览器扩展"; do
+              fname="${f%%|*}"; label="${f#*|}"
+              if [ -f "artifacts/$fname" ]; then
+                echo "| $label | [GitCode](https://gitcode.com/honghutech/honghueasystudy/releases/download/${TAG_NAME}/${fname}) · [GitHub](https://github.com/${REPO_FULL}/releases/download/${TAG_NAME}/${fname}) |"
+              fi
+            done
+            echo ''
+            echo '> 国内网络推荐 GitCode 链接；桌面端会自动下载对应的安装包完成更新。'
+          } >> "$NOTES_FILE"
+
+          EXISTING_BODY=$(gh release view "$TAG_NAME" --json body -q .body 2>/dev/null || echo "")
+          # 幂等：先剥离本段落旧内容再追加，避免重复触发时说明叠加
+          CLEANED_BODY=$(printf '%s\n' "$EXISTING_BODY" | awk '/<!-- DESKTOP-RELEASE-NOTES-START -->/{skip=1} /<!-- DESKTOP-RELEASE-NOTES-END -->/{skip=0; next} !skip')
+          {
+            printf '%s\n' "$CLEANED_BODY"
+            echo '<!-- DESKTOP-RELEASE-NOTES-START -->'
+            cat "$NOTES_FILE"
+            echo '<!-- DESKTOP-RELEASE-NOTES-END -->'
+          } > /tmp/final-body.md
+          gh release edit "$TAG_NAME" --notes-file /tmp/final-body.md
+          # GitCode 工作流会原样复用这份正文创建/更新 GitCode Release
+          cp /tmp/final-body.md artifacts/release-notes.md
+
+      # 附件清单（文件名 + 大小 + sha256）：GitCode 工作流下载附件时只依赖
+      # 可镜像的 releases/download 直链，不访问 api.github.com；清单里的
+      # size/sha256 用来拦截镜像返回的 200+HTML 错误页
+      - name: Generate assets manifest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        working-directory: artifacts
+        run: |
+          TAG_NAME="${{ inputs.tag || github.ref_name }}"
+          TAG_NAME="${TAG_NAME#refs/tags/}"
+          node -e '
+            const fs = require("fs"), crypto = require("crypto");
+            const tag = process.argv[1];
+            const files = fs.readdirSync(".")
+              .filter((f) => fs.statSync(f).isFile() && f !== "assets-manifest.json")
+              .sort()
+              .map((f) => ({
+                name: f,
+                size: fs.statSync(f).size,
+                sha256: crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex")
+              }));
+            fs.writeFileSync("assets-manifest.json", JSON.stringify({
+              tag,
+              generated_at: new Date().toISOString(),
+              files
+            }, null, 2));
+            console.log("清单包含", files.length, "个附件");
+          ' "$TAG_NAME"
+          # 清单与说明正文一并上 Release：publish-gitcode.yml 靠固定文件名拉取 release-notes.md
+          gh release upload "$TAG_NAME" assets-manifest.json release-notes.md --clobber
+          ls -lh
+
+  # GitCode 镜像：Release 附件传完后，把「拉 GitHub → 推 GitCode」这一步派发给
+  # 腾讯云原生构建（CNB，境内 runner），见仓库根的 .cnb.yml。
+  #
+  # 为什么不在 GitHub runner 上直接传（2026-11-03 实测结论，别再回退）：
+  #   Azure 美西 → file.gitcode.com 单流 14 KB/s，2.6 GB 要 53 小时；8 路并发
+  #   反而更慢（并发即拥塞，实测总吞吐 3.4 KB/s）；Cloudflare WARP 之类的海外
+  #   代理出口会被 GitCode CloudWAF 判风险 IP 直接 418。唯一可行的是境内出口。
+  #   CNB 在国内：拉 GitHub 走公共镜像、推 GitCode 走国内段，全程十几分钟。
+  #
+  # 本 job 做四件事：同步 main 到 CNB（拿到最新 .cnb.yml 和 scripts）、调一次
+  # build/start、轮询 CNB 构建状态、成功后派发 update-manifest 回写清单。
+  #
+  # 为什么轮询而不是让 CNB 反过来派发 GitHub：那需要 CNB 长期持有一个 GitHub PAT，
+  # 多一个长期凭据就多一处泄露面。轮询只是让本 job 多待十几分钟 —— 免费额度内
+  # 的代价，换来「GitHub 侧只有一处凭据（GITHUB_TOKEN）」。workflow_dispatch 是
+  # 防递归豁免事件，GITHUB_TOKEN 就能派发。
+  #
+  # 未配置 CNB_TOKEN / GITCODE_TOKEN 时跳过（Release 已发，只是不镜像到 GitCode）。
+  # needs 指向 upload-release：非 tag 场景该 job 被跳过，本 job 随之跳过。
+  dispatch-cnb:
+    needs: upload-release
+    # always() 不能省：skip_build 复用产物时 build/build-extension 是 skipped，
+    # GitHub 的隐式跳过会沿 needs 传下来，没有 always() 时本 job 会被判跳过，
+    # 表现就是 Release 已传完但 GitCode 镜像与更新清单都没跑。
+    if: ${{ always() && needs.upload-release.result == 'success' }}
+    runs-on: ubuntu-latest
+    # 等 CNB 跑完：镜像下载 + 上传在国内通常 10~20 分钟，留足余量
+    timeout-minutes: 120
+    env:
+      CNB_TOKEN: ${{ secrets.CNB_TOKEN }}
+      # 仓库变量，形如 honghutech/honghueasystudy（CNB 上的同名镜像仓）
+      CNB_REPO: ${{ vars.CNB_REPO || 'honghutech/honghueasystudy' }}
+      # GITCODE_TOKEN 不落 CNB：CNB 的 OpenAPI 没有环境变量接口，只能页面手填，
+      # 所以每次派发时随 env 带过去，GitHub Secrets 保持唯一事实源。
+      GITCODE_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG_RAW: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          # 仓库只有 5 MB，全量拉取最省事：浅克隆推分支容易被拒
+          fetch-depth: 0
+
+      # 草稿 Release 的附件对外不可下载：镜像照样能传（有 token），但
+      # update-manifest 的 Range GET 探链必然失败，等于白传 2.6 GB。
+      - name: Ensure release is published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="${TAG_RAW#refs/tags/}"
+          IS_DRAFT=$(gh release view "$TAG" --json isDraft -q .isDraft)
+          if [ "$IS_DRAFT" = "true" ]; then
+            echo "::error::Release $TAG 是草稿，附件对外不可下载，清单探链必然失败。先发布它再重跑：gh release edit $TAG --draft=false"
+            exit 1
+          fi
+          echo "Release $TAG 已发布，可以镜像到 GitCode"
+
+      - name: Check CNB config
+        run: |
+          MISSING=""
+          [ -z "$CNB_TOKEN" ] && MISSING="$MISSING CNB_TOKEN"
+          [ -z "$GITCODE_TOKEN" ] && MISSING="$MISSING GITCODE_TOKEN"
+          if [ -n "$MISSING" ]; then
+            echo "::warning::缺少 Secrets:$MISSING —— 跳过 GitCode 镜像（GitHub Release 不受影响）；补齐后手动重跑本 job 即可"
+            echo "SKIP_CNB=1" >> "$GITHUB_ENV"
+          else
+            echo "CNB 仓库：$CNB_REPO"
+          fi
+
+      # 用 ::add-mask:: 兜一层：万一后续命令被 shell 回显，令牌不会出现在日志里
+      - name: Mask tokens
+        if: ${{ env.SKIP_CNB != '1' }}
+        run: |
+          echo "::add-mask::$CNB_TOKEN"
+          echo "::add-mask::$GITCODE_TOKEN"
+
+      # CNB 的 api_trigger 从指定分支读 .cnb.yml，镜像仓必须是最新的 main。
+      # --force：GitHub 是唯一事实源，CNB 侧不需要保留独立历史。
+      - name: Sync main to CNB
+        if: ${{ env.SKIP_CNB != '1' }}
+        run: |
+          git remote add cnb "https://cnb:${CNB_TOKEN}@cnb.cool/${CNB_REPO}.git"
+          git push cnb HEAD:refs/heads/main --force
+          echo "已同步 main → CNB（${CNB_REPO}）"
+
+      - name: Dispatch CNB mirror build
+        if: ${{ env.SKIP_CNB != '1' }}
+        run: |
+          TAG="${TAG_RAW#refs/tags/}"
+          if [ -z "$TAG" ]; then
+            echo "::error::拿不到 tag，无法派发 GitCode 镜像"
+            exit 1
+          fi
+          # jq --arg 负责转义：正文里有令牌，绝不能手工拼字符串
+          BODY=$(jq -n \
+            --arg tag "$TAG" \
+            --arg gt "$GITCODE_TOKEN" \
+            '{event:"api_trigger_publish",branch:"main",
+              title:("GitCode mirror " + $tag),
+              env:{TAG:$tag,GITCODE_TOKEN:$gt}}')
+          HTTP=$(curl -sS -o cnb-dispatch.json -w '%{http_code}' \
+            -X POST "https://api.cnb.cool/${CNB_REPO}/-/build/start" \
+            -H "Authorization: Bearer ${CNB_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -d "$BODY")
+          echo "build/start => HTTP $HTTP"
+          cat cnb-dispatch.json
+          if [ "$HTTP" != "200" ] && [ "$HTTP" != "201" ]; then
+            echo "::error::派发 CNB 构建失败，检查 CNB_TOKEN 是否具备 repo-cnb-trigger:rw"
+            exit 1
+          fi
+          SN=$(jq -r '.sn // empty' cnb-dispatch.json)
+          if [ -z "$SN" ]; then
+            echo "::error::build/start 没有返回 sn，无法跟踪构建状态"
+            exit 1
+          fi
+          echo "SN=$SN" >> "$GITHUB_ENV"
+          echo "已派发 CNB 构建（tag=$TAG, sn=$SN）"
+
+      # 轮询 CNB 构建状态。附件的完整性已经在 CNB 侧按 sha256 校验过，
+      # 这里只关心成与不成：成了才让清单走出去（探链是最后一道门）。
+      - name: Wait for CNB build
+        if: ${{ env.SKIP_CNB != '1' }}
+        run: |
+          DEADLINE=$(( $(date +%s) + 6000 ))
+          while :; do
+            sleep 30
+            STATUS=$(curl -sS -H "Authorization: Bearer $CNB_TOKEN" \
+              "https://api.cnb.cool/${CNB_REPO}/-/build/status/${SN}" | jq -r '.status // empty' 2>/dev/null || true)
+            echo "[$(date +%H:%M:%S)] CNB 构建状态：${STATUS:-<无响应>}"
+            case "$STATUS" in
+              success) echo "CNB 构建成功"; break ;;
+              failed|failure|error|canceled|cancelled|timeout|terminated|killed)
+                echo "::error::CNB 构建失败（$STATUS），查看 https://cnb.cool/${CNB_REPO}/-/build/logs/${SN}"
+                exit 1 ;;
+            esac
+            if [ "$(date +%s)" -gt "$DEADLINE" ]; then
+              echo "::error::等待 CNB 构建超时（100 分钟），构建仍在跑时可稍后手动派发 update-manifest"
+              exit 1
+            fi
+          done
+
+      # 附件就位后才派发清单回写：update-manifest 会用 Range GET 逐条探链，
+      # GitCode 缺包时它自己拒绝写清单（fail-closed）—— 正好保证「两边都能下载」
+      # 才让用户看到更新提示。workflow_dispatch 是防递归豁免事件，GITHUB_TOKEN 可用。
+      - name: Dispatch update manifest
+        if: ${{ env.SKIP_CNB != '1' }}
+        run: |
+          TAG="${TAG_RAW#refs/tags/}"
+          gh workflow run update-manifest.yml --ref main -f tag="$TAG"
+          echo "已派发 update-manifest（tag=$TAG）→ 探链通过后写清单 → CF 重建"
+
+  # Gitee 发布页：只放说明 + 指向 GitCode 的下载链接，**不放附件**。
+  # 平台限制：单附件 ≤ 100 MB、整仓库附件 ≤ 1 GB（API 实测 105 MB 直接 400），
+  # 本项目安装包 325~582 MB、单次发版 ~2.7 GB，装不进去。
+  # 必须排在 dispatch-cnb 之后：GitCode 附件没传完时链接是 404，
+  # 脚本会逐条 Range GET 探链，任一失败就拒绝发布（fail-closed）。
+  publish-gitee:
+    needs: [upload-release, dispatch-cnb]
+    # 同 dispatch-cnb：skip_build 场景下上游有 skipped，必须显式 always()
+    if: ${{ always() && needs.dispatch-cnb.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG_RAW: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - name: Check out scripts
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.14"
+
+      # 正文与 GitHub Release 完全同源（upload-release 写进去的那份），
+      # 这里只做「GitHub 链接 → GitCode 链接」的改写，避免两处维护两套文案。
+      - name: Download release notes
+        run: |
+          TAG="${TAG_RAW#refs/tags/}"
+          mkdir -p notes
+          gh release download "$TAG" --pattern release-notes.md --dir notes --clobber
+          wc -l notes/release-notes.md
+
+      - name: Publish Gitee release page
+        run: |
+          TAG="${TAG_RAW#refs/tags/}"
+          if [ -z "$GITEE_TOKEN" ]; then
+            echo "::warning::缺少 GITEE_TOKEN，跳过 Gitee 发布页（GitHub/GitCode 不受影响）"
+            exit 0
+          fi
+          echo "::add-mask::$GITEE_TOKEN"
+          node scripts/publish-to-gitee.js \
+            --tag "$TAG" \
+            --notes-file notes/release-notes.md \
+            --purge-assets \
+            --require-token
+          echo "Gitee 发布页已更新：https://gitee.com/honghutechnology/honghueasystudy/releases/tag/$TAG"

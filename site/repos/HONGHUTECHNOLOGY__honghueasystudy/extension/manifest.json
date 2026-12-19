@@ -1,0 +1,91 @@
+{
+	"manifest_version": 3,
+	"name": "鸿鹄易学",
+	"version": "5.16.0",
+	"description": "鸿鹄易学，支持超星学习通、智慧树、职教云、雨课堂等主流网课平台的自动刷课学习与作业辅助，内置 AI 答题。",
+	"default_locale": "zh_CN",
+	"minimum_chrome_version": "120",
+	"icons": {
+		"16": "icon/icon.png",
+		"32": "icon/icon.png",
+		"48": "icon/icon.png",
+		"128": "icon/icon.png"
+	},
+	"action": {
+		"default_icon": {
+			"16": "icon/icon.png",
+			"32": "icon/icon.png",
+			"48": "icon/icon.png",
+			"128": "icon/icon.png"
+		}
+	},
+	"background": {
+		"service_worker": "background.js"
+	},
+	"permissions": [
+		"storage",
+		"unlimitedStorage",
+		"notifications",
+		"tabs",
+		"userScripts",
+		"scripting"
+	],
+	"host_permissions": [
+		"*://*/*"
+	],
+	"content_scripts": [
+		{
+			"matches": [
+				"*://*.zhihuishu.com/*",
+				"*://*.hike-teaching-center.polymas.com/*",
+				"*://*.icve.com.cn/*",
+				"*://*.ai.icve.com.cn/*",
+				"*://*.course.icve.com.cn/*",
+				"*://*.zjy2.icve.com.cn/*",
+				"*://*.zyk.icve.com.cn/*",
+				"*://*.courshare.cn/*",
+				"*://*.webtrn.cn/*",
+				"*://*.yuketang.cn/*",
+				"*://*.xuetangx.com/*",
+				"*://*.gdufemooc.cn/*",
+				"*://*.unipus.cn/*",
+				"*://*.icourse163.org/*",
+				"*://*.yooc.me/*",
+				"*://*.yiban.cn/*",
+				"*://*.chaoxing.com/*",
+				"*://*.edu.cn/*",
+				"*://*.org.cn/*",
+				"*://*.xueyinonline.com/*",
+				"*://*.hnsyu.net/*",
+				"*://*.qutjxjy.cn/*",
+				"*://*.ynny.cn/*",
+				"*://*.hnvist.cn/*",
+				"*://*.fjlecb.cn/*",
+				"*://*.gdhkmooc.com/*",
+				"*://*.cugbonline.cn/*",
+				"*://*.zjelib.cn/*",
+				"*://*.cqrspx.cn/*",
+				"*://*.neauce.com/*",
+				"*://*.zhihui-yun.com/*",
+				"*://*.cqie.cn/*",
+				"*://*.ccqmxx.com/*",
+				"*://*.jxgmxy.com/*",
+				"*://*.jnzyjsxy.cn/*",
+				"*://*.sslibrary.com/*",
+				"*://*.xuexi365.com/*",
+				"*://*.shiep.edu.cn/*",
+				"*://*.fifedu.com/*",
+				"*://*.ow365.cn/*",
+				"*://*.chinahrt.com/*",
+				"*://222.73.57.153/*"
+			],
+			"js": [
+				"content/bridge-key.js",
+				"content/isolated.js"
+			],
+			"run_at": "document_start",
+			"all_frames": true,
+			"world": "ISOLATED"
+		}
+	]
+}
