@@ -1,8 +1,14 @@
 # xuexitong-playbook-full · 学习通 / 超星自动化知识库（完整离线镜像版）
 
 **仓库地址：<https://github.com/wuhua080011lh-coder/xuexitong-playbook-full>**
-**在线站点（GitHub Pages）：<https://wuhua080011lh-coder.github.io/xuexitong-playbook-full/>**
+**国内直连站点（Trae 站点，免代理 / 免镜像）：<https://37qoiypden1jqap9il8.traesite.cn/>**
+**GitHub Pages 站点：<https://wuhua080011lh-coder.github.io/xuexitong-playbook-full/>**
 **AI 小白入口（云端执行版）：[site/ai-guide.html](site/ai-guide.html) · [site/cloud-prompt.md](site/cloud-prompt.md)**
+
+> 两个站点内容一致，互为镜像：**国内用户优先用 Traesite 直连**（不挂 VPN、不走镜像、访问更快）；
+> 海外或需要完整源码镜像目录时用 GitHub / GitHub Pages。
+> 区别：Traesite 为「精简云端版」，不包含 `site/repos/` 原始镜像目录（平台文件数限制），
+> 但仓库摘要、README、内联源码查看、方法论、AI 小白云端提示词全部可用；「本地镜像」链接会跳到 GitHub 仓库。
 
 一个**纯静态、可离线浏览、可云端执行**的知识库站点：镜像 GitHub 上 55 个「学习通 / 超星自动化」相关开源项目，
 并整理一套基于**浏览器同源接口**的实操方法论。**所有站点文件与第三方仓库镜像均已包含在本仓库中。**
@@ -89,11 +95,16 @@ npx serve .
 
 > 站点的「本地镜像」链接指向 `site/repos/<owner>__<name>/`，用静态服务器访问时可以直接点开原始文件。
 
-### 方式三：在线浏览（云端）
+### 方式三：在线浏览（云端双入口）
 
-- **站点地址：<https://wuhua080011lh-coder.github.io/xuexitong-playbook-full/>**
-- 站点是纯静态 HTML，由 GitHub Actions 自动发布 `site/` 到 GitHub Pages，任何设备（含手机）打开链接即可浏览；
-- 也可以把在线站点地址直接发给豆包工作 / Trae 的云电脑，让它读 `AGENTS.md`、`cloud-prompt.md` 与 `docs/methodology/` 后执行。
+| 入口 | 地址 | 适用 |
+| --- | --- | --- |
+| **Trae 站点（推荐国内用户）** | <https://37qoiypden1jqap9il8.traesite.cn/> | 国内直连，不挂 VPN、不走镜像，速度快 |
+| **GitHub Pages** | <https://wuhua080011lh-coder.github.io/xuexitong-playbook-full/> | 海外访问 / 与 GitHub 仓库同步 |
+
+- 两个站点均由同一份 `site/` 源文件生成：Trae 站点为精简云端版（74 个文件、约 34.8 MB，不含 `site/repos/` 原始镜像目录），GitHub 仓库与 Pages 含完整 55 个仓库镜像（约 322 MB）；
+- 页面内容一致：首页仓库列表、方法论 8 篇、55 篇摘要、仓库详情（摘要 / README / 内联源码树与文件查看）、AI 小白云端版与完整提示词；
+- 任何设备（含手机）打开链接即可浏览；也可以把在线站点地址直接发给豆包工作 / Trae 云电脑，让它读 `AGENTS.md`、`cloud-prompt.md` 与 `docs/methodology/` 后执行。
 
 ---
 

@@ -83,16 +83,30 @@
     ].filter(Boolean).join('');
     document.getElementById('meta').innerHTML = metaItems;
 
+    var noRaw = !!(window.SITE_DATA && window.SITE_DATA.no_raw_mirror);
     var localPath = 'repos/' + slug + '/';
-    document.getElementById('local-hint').textContent = localPath;
+    var localHint = document.getElementById('local-hint');
+    if (localHint) {
+      localHint.textContent = noRaw ? 'GitHub 仓库的 site/repos/' + slug + '/' : localPath;
+    }
+    var localNote = document.getElementById('local-note');
+    if (localNote && noRaw) {
+      localNote.innerHTML = '点击文件名查看内联内容。二进制文件与未内联文件，请到 GitHub 仓库的 <code>site/repos/' +
+        U.esc(slug) + '/</code> 目录查看。';
+    }
 
     var actions = '';
-    if (m.fetch_status === 'ok' && !d.partial) {
+    if (m.fetch_status === 'ok' && !d.partial && !noRaw) {
       actions += '<a class="btn" href="' + localPath + 'README.md" target="_blank" rel="noopener">打开本地 README</a>';
       actions += '<a class="btn" href="' + localPath + '" target="_blank" rel="noopener">本地镜像目录</a>';
     }
+    if (noRaw && m.fetch_status === 'ok' && !d.partial) {
+      actions += '<a class="btn" href="' + U.esc((m.html_url || '') + '/tree/HEAD') + '" target="_blank" rel="noopener">在 GitHub 浏览源码</a>';
+    }
     actions += '<a class="btn btn-primary" href="' + U.esc(m.html_url || '#') + '" target="_blank" rel="noopener">原 GitHub 链接</a>';
-    actions += '<button class="btn" type="button" id="copy-path">复制本地路径</button>';
+    if (!noRaw) {
+      actions += '<button class="btn" type="button" id="copy-path">复制本地路径</button>';
+    }
     document.getElementById('actions').innerHTML = actions;
 
     var cp = document.getElementById('copy-path');
@@ -164,9 +178,11 @@
     bindTabs();
   }
 
-  // 把 README 里的相对链接改写到本地镜像目录
+  // 把 README 里的相对链接改写到本地镜像目录；在线轻量版改写到 GitHub
   function rewriteLinks(container, slug, d) {
+    var noRaw = !!(window.SITE_DATA && window.SITE_DATA.no_raw_mirror);
     var base = 'repos/' + slug + '/';
+    var full = (d.meta && d.meta.full_name) || '';
     var links = container.querySelectorAll('a[href], img[src]');
     for (var i = 0; i < links.length; i++) {
       var el = links[i];
@@ -175,6 +191,16 @@
       if (!v) continue;
       if (/^(https?:|mailto:|#|data:|javascript:)/i.test(v)) continue;
       var clean = v.replace(/^\.\//, '').replace(/^\/+/, '');
+      if (noRaw && full) {
+        if (el.tagName === 'IMG') {
+          el.setAttribute(attr, 'https://raw.githubusercontent.com/' + full + '/HEAD/' + clean);
+        } else {
+          el.setAttribute(attr, 'https://github.com/' + full + '/blob/HEAD/' + clean);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener noreferrer');
+        }
+        continue;
+      }
       el.setAttribute(attr, base + clean);
       if (el.tagName === 'A') el.removeAttribute('target');
     }
