@@ -1,0 +1,13 @@
+{
+  "accounts": [
+    {
+      "id": 1,
+      "name": "示例姓名",
+      "username": "你的手机号",
+      "password": "你的密码",
+      "latitude": "30.1234",
+      "longitude": "120.5678",
+      "address": "示例地址"
+    }
+  ]
+}
