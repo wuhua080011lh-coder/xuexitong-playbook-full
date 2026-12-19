@@ -1,0 +1,19 @@
+# WebView 浏览数据与登录隔离
+
+按当前依赖，Windows 和 Linux 可以为每个账号指定独立的浏览数据目录，macOS 14 及以上可以用稳定的 UUID 创建独立的持久化数据存储。配置在 Rust 创建子 WebView 时生效。同一账号重启后须使用原目录或 UUID，才能继续读取该存储里的数据。[Cargo.lock](../../Cargo.lock) · [Tauri 2.12.1 WebviewBuilder](https://github.com/tauri-apps/tauri/blob/tauri-v2.12.1/crates/tauri/src/webview/mod.rs#L1038-L1046) · [Apple 数据存储 API](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init%28foridentifier%3A%29)
+
+| 平台 | 创建时的设置 | 存储行为 |
+| --- | --- | --- |
+| Windows / WebView2 | `WebviewBuilder::data_directory(PathBuf)` | 目录作为 WebView2 User Data Folder，存储 Cookie、权限和缓存。不同目录可隔离这些数据，同时运行时会产生额外浏览器进程和资源开销。[Wry 实现](https://github.com/tauri-apps/wry/blob/wry-v0.57.0/src/webview2/mod.rs#L289-L355) · [Microsoft 目录生命周期](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/user-data-folder#sharing-user-data-folders) |
+| Linux / WebKitGTK | `WebviewBuilder::data_directory(PathBuf)` | Tauri 按目录复用 `WebContext`。Wry 把目录设为网站数据和缓存的根目录，并在 `<目录>/cookies` 保存非会话 Cookie。[Tauri runtime](https://github.com/tauri-apps/tauri/blob/tauri-v2.12.1/crates/tauri-runtime-wry/src/lib.rs#L4706-L4742) · [Wry 实现](https://github.com/tauri-apps/wry/blob/wry-v0.57.0/src/webkitgtk/web_context.rs#L32-L49) · [WebKitGTK Cookie 持久化](https://webkitgtk.org/reference/webkit2gtk/2.42.5/method.CookieManager.set_persistent_storage.html) |
+| macOS / WKWebView | `WebviewBuilder::data_store_identifier([u8; 16])` | macOS 14 起，WebKit 根据 UUID 管理持久化 `WKWebsiteDataStore` 及其磁盘位置。旧版 macOS 会使用默认共享存储，仅设置 `data_directory` 也会使用默认存储。`incognito(true)` 优先选用内存存储。[Tauri 接口](https://github.com/tauri-apps/tauri/blob/tauri-v2.12.1/crates/tauri/src/webview/mod.rs#L1154-L1165) · [Wry 实现](https://github.com/tauri-apps/wry/blob/wry-v0.57.0/src/wkwebview/mod.rs#L221-L246) · [Apple WKWebsiteDataStore](https://developer.apple.com/documentation/webkit/wkwebsitedatastore) |
+
+Windows 和 Linux 使用 `app_local_data_dir()/webviews/<uuid>`，macOS 最低支持 14，使用同一 UUID 指定持久化存储。首次升级后需重新登录。旧版的默认存储保留在原处，不复制或删除其中的 Cookie。[Tauri 默认目录](https://github.com/tauri-apps/tauri/blob/tauri-v2.12.1/crates/tauri/src/manager/webview.rs#L559-L576) · [Apple 数据存储 API](https://developer.apple.com/documentation/webkit/wkwebsitedatastore/init%28foridentifier%3A%29)
+
+正常关窗时，应用等待正在进行的账号操作结束，校验并保存配置，再按 `tabs.items` 中的全部 UUID 清理独立存储。后台账号与当前账号一并保留。macOS 通过 WebKit 枚举并移除本应用未引用的独立存储，Windows 和 Linux 仅清理 `webviews/` 下由标准 UUID 命名的独立子目录。历史残留同样适用，默认存储和共享网络缓存不在清理范围。校验或保存失败时跳过清理，仍被占用的存储留待下次正常关窗重试。更新安装前的退出流程只保存配置。
+
+WebView2 原生支持在同一目录内使用多个 Profile。Wry 提供对应选项，Tauri 2.12.1 的 `WebviewBuilder` 未公开该选项。同一目录下的 WebView2 实例需要兼容的环境选项。清理独立目录前应先结束相关 WebView2 会话，若文件仍被占用则等待关联浏览器进程退出。[Microsoft 多配置文件](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/multi-profile-support) · [Wry 设置 Profile](https://github.com/tauri-apps/wry/blob/wry-v0.57.0/src/webview2/mod.rs#L397-L423) · [Tauri 浏览器参数约束](https://github.com/tauri-apps/tauri/blob/tauri-v2.12.1/crates/tauri/src/webview/mod.rs#L1020-L1046) · [Microsoft 目录删除说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/user-data-folder#deleting-user-data-folders)
+
+持久化范围由浏览器和站点决定。会话 Cookie 在浏览器定义的会话结束时清除。具备 `Expires` 或 `Max-Age` 的 Cookie 可以在有效期内跨重启保存，登录能否恢复还取决于服务器是否继续接受该凭据。[RFC 6265](https://www.rfc-editor.org/rfc/rfc6265.html#section-4.1.2.2) · [RFC 6265 存储模型](https://www.rfc-editor.org/rfc/rfc6265.html#section-5.3)
+
+启动时由 `CourseViews` 创建课程视图，标签为 `third-party-<uuid>`。配置中的 `tabs.items` 按顺序保存标签的 UUID 和名称，`tabs.active` 保存当前激活的 UUID。启动时最后创建激活视图，使其位于其他课程视图上方。各页面通过创建时绑定的 UUID 写入独立的导航历史，关闭标签时释放历史。[窗口初始化](../../src-tauri/src/app/window.rs) · [WebView 创建](../../src-tauri/src/app/webview/course_views.rs) · [课程 WebView 查找](../../src-tauri/src/commands.rs) · [应用状态](../../src-tauri/src/lib.rs) · [超星能力配置](../../src-tauri/capabilities/webview.chaoxing.json) · [Tauri 标签检查](https://github.com/tauri-apps/tauri/blob/tauri-v2.12.1/crates/tauri/src/manager/webview.rs#L455-L463)
