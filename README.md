@@ -1,9 +1,15 @@
 # xuexitong-playbook-full · 学习通 / 超星自动化知识库（完整离线镜像版）
 
 **仓库地址：<https://github.com/wuhua080011lh-coder/xuexitong-playbook-full>**
+**在线站点（GitHub Pages）：<https://wuhua080011lh-coder.github.io/xuexitong-playbook-full/>**
+**AI 小白入口（云端执行版）：[site/ai-guide.html](site/ai-guide.html) · [site/cloud-prompt.md](site/cloud-prompt.md)**
 
-一个**纯静态、可离线浏览**的知识库站点：镜像 GitHub 上 55 个「学习通 / 超星自动化」相关开源项目，
+一个**纯静态、可离线浏览、可云端执行**的知识库站点：镜像 GitHub 上 55 个「学习通 / 超星自动化」相关开源项目，
 并整理一套基于**浏览器同源接口**的实操方法论。**所有站点文件与第三方仓库镜像均已包含在本仓库中。**
+
+- 面向 **AI 小白 / 手机云电脑**：打开 `site/ai-guide.html` 一键复制完整提示词，发给豆包工作 / Trae 云电脑即可；
+  AI 会先判断环境，没有云电脑会一步步引导用户打开，全程只需要点按钮 + 扫码。
+- 面向 **开发者**：直接读 `site/AGENTS.md` 与 `docs/methodology/` 的浏览器同源接口路线。
 
 - `site/`：完整的纯静态站点，双击 `site/index.html` 即可离线浏览（无 CDN、无外部字体、无外网请求）；
 - `site/repos/`：55 个第三方仓库的本地完整镜像（保留原 README、LICENSE 与源码结构）；
@@ -37,8 +43,9 @@
 │   ├── index.html             # 总览：搜索 / 分类 / 排序 / 筛选
 │   ├── repo.html              # 仓库详情：摘要 / README / 源码树 / 文件查看 / 复制
 │   ├── methodology.html       # 方法论正文
-│   ├── ai-guide.html          # 怎么让 AI 按站点执行任务
-│   ├── AGENTS.md              # 给 AI Agent 的行为规则
+│   ├── ai-guide.html          # AI 小白云端执行版说明（可一键复制提示词）
+│   ├── cloud-prompt.md        # AI 小白云端执行版完整任务书（云电脑 / 手机云电脑直接喂给 AI）
+│   ├── AGENTS.md              # 给 AI Agent 的行为规则（含小白场景分流）
 │   ├── llms.txt               # 站点结构索引（llms.txt 约定）
 │   ├── manifest.json          # 机器可读清单
 │   ├── assets/                # CSS / JS（无 CDN、无外部字体）
@@ -46,9 +53,13 @@
 │   │   ├── repos.js           # 首页仓库清单
 │   │   ├── repos/*.js         # 单仓库详情数据（含 README 与源码内容）
 │   │   ├── docs.js            # 方法论全文
+│   │   ├── cloud-prompt.js    # 云端执行提示词内联数据
 │   │   └── summaries.js       # 仓库摘要（轻量回退用）
+│   ├── .nojekyll              # GitHub Pages 静态托管标记
 │   └── repos/                 # 第三方仓库完整镜像（保留原 LICENSE）
-└── tools/                     # 抓取 / 构建 / 自检脚本（Node.js）
+├── .github/workflows/
+│   └── deploy-pages.yml       # 自动发布 site/ 到 GitHub Pages
+├── tools/                     # 抓取 / 构建 / 自检脚本（Node.js）
 ```
 
 > 说明：`data/_raw/`（抓取缓存）、`legacy/`（历史归档）不随仓库分发，已在 `.gitignore` 中排除。
@@ -78,10 +89,11 @@ npx serve .
 
 > 站点的「本地镜像」链接指向 `site/repos/<owner>__<name>/`，用静态服务器访问时可以直接点开原始文件。
 
-### 方式三：在线浏览
+### 方式三：在线浏览（云端）
 
-- 站点是纯静态 HTML，可直接通过 GitHub Pages 或任意静态托管发布（如 `site/` 目录）；
-- 也可以直接在本仓库里点开 `site/index.html` 查看源码（GitHub 不会渲染本地 HTML 的交互功能，建议下载后浏览或部署后访问）。
+- **站点地址：<https://wuhua080011lh-coder.github.io/xuexitong-playbook-full/>**
+- 站点是纯静态 HTML，由 GitHub Actions 自动发布 `site/` 到 GitHub Pages，任何设备（含手机）打开链接即可浏览；
+- 也可以把在线站点地址直接发给豆包工作 / Trae 的云电脑，让它读 `AGENTS.md`、`cloud-prompt.md` 与 `docs/methodology/` 后执行。
 
 ---
 
@@ -106,15 +118,25 @@ npx serve .
 
 ## 给 AI Agent 用
 
+### 场景一：AI 小白 / 手机云电脑 / 豆包工作 / Trae 云电脑（推荐入口）
+
+直接打开 **[site/ai-guide.html](site/ai-guide.html)**，点击「复制完整提示词」，
+连同本页链接一起发给 AI 即可。对应完整任务书是 **[site/cloud-prompt.md](site/cloud-prompt.md)**：
+
+1. AI 先自己判断环境（终端/云电脑 + 联网 + 浏览器自动化/Python）；
+2. 没有云电脑或无法联网时，进入「新手引导」：一次只让用户做一步（选云电脑 → 开权限 → 选模型 → 回继续）；
+3. 云电脑就绪后按 Part B 执行：环境准备 → 等用户扫码登录 → 拉课程 → 扫描任务点 → 执行 work/vote/video → 收尾报告；
+4. 全程串行、遇验证码/登录失效立刻停、写操作后回查、不重复提交。
+
+### 场景二：开发者 / 浏览器控制台路线
+
 把站点地址或本地目录交给 AI，并要求它：
 
-1. 先读 `site/AGENTS.md`（行为规则与红线）；
+1. 先读 `site/AGENTS.md`（行为规则与红线，内含小白场景分流）；
 2. 再读 `site/llms.txt`（站点结构）；
 3. 然后按 `docs/methodology/` 的 01 → 08 顺序建立完整认知；
 4. 动手前**只读**确认登录态与任务点状态，把未完成清单交给你确认；
 5. 一次只处理一项，做完回查；遇登录失效 / 验证码 / 页面异常立刻暂停。
-
-详见 [site/ai-guide.html](site/ai-guide.html)。
 
 ---
 

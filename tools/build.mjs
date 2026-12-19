@@ -332,6 +332,14 @@ const docs = docFiles.map(f => {
 fs.writeFileSync(path.join(OUT_DATA, 'docs.js'),
   'window.METHODOLOGY_DOCS=' + JSON.stringify(docs) + ';\n', 'utf8');
 
+/* ---------- site/data/cloud-prompt.js ---------- */
+const cloudPromptPath = path.join(SITE, 'cloud-prompt.md');
+if (fs.existsSync(cloudPromptPath)) {
+  const cloudPrompt = fs.readFileSync(cloudPromptPath, 'utf8');
+  fs.writeFileSync(path.join(OUT_DATA, 'cloud-prompt.js'),
+    'window.CLOUD_PROMPT=' + JSON.stringify(cloudPrompt) + ';\n', 'utf8');
+}
+
 /* ---------- llms.txt ---------- */
 const catCount = {};
 repos.forEach(r => { catCount[r.category] = (catCount[r.category] || 0) + 1; });
@@ -345,6 +353,7 @@ llms.push('');
 llms.push('任何 AI Agent 拿到本站点地址或目录后，必须先读 AGENTS.md，再读方法论目录，然后才可动手。');
 llms.push('动手前先只读确认登录态与任务点状态；遇到登录、验证码、页面状态不确定立刻暂停并询问用户；');
 llms.push('提交类操作逐项执行并回查，结果不明不得重放。');
+llms.push('如果用户是 AI 小白 / 要求在云电脑或手机云电脑执行：先读 AGENTS.md 第 0.1 节，再读 cloud-prompt.md，严格按其 Part A / Part B 执行。');
 llms.push('');
 llms.push(`生成时间：${generatedAt}`);
 llms.push(`镜像仓库：${repos.length} 个（成功 ${okCount} 个）`);
@@ -354,7 +363,8 @@ llms.push('');
 llms.push('- [AGENTS.md](AGENTS.md)：AI 行为规则与红线（必读）');
 llms.push('- [index.html](index.html)：仓库总览（搜索 / 分类 / 排序 / 筛选）');
 llms.push('- [methodology.html](methodology.html)：方法论正文');
-llms.push('- [ai-guide.html](ai-guide.html)：怎么让 AI 按站点执行任务');
+llms.push('- [ai-guide.html](ai-guide.html)：AI 小白云端执行版说明（手机可读、可复制完整提示词）');
+llms.push('- [cloud-prompt.md](cloud-prompt.md)：AI 小白云端执行版完整任务书（云电脑 / 手机云电脑场景，AI 直接读它）');
 llms.push('- [manifest.json](manifest.json)：站点机器可读清单');
 llms.push('- [data/repos.json](../data/repos.json)：仓库清单结构化数据');
 llms.push('');
@@ -389,27 +399,31 @@ const manifest = {
   name: '学习通自动化知识库',
   slug: 'xuexitong-playbook-site',
   description: '学习通 / 超星自动化相关开源项目的离线镜像，以及浏览器同源接口实操方法论。',
-  version: '1.0.0',
+  version: '1.1.0',
   generated_at: generatedAt,
   language: 'zh-CN',
   static: true,
   offline: true,
+  cloud_ready: true,
   entrypoints: {
     agent: 'AGENTS.md',
     llms: 'llms.txt',
-    human: 'index.html'
+    human: 'index.html',
+    beginner_cloud: 'cloud-prompt.md'
   },
   pages: [
     { path: 'index.html', title: '仓库总览', purpose: '搜索、按分类/Star/更新时间筛选排序、仓库卡片' },
     { path: 'repo.html', title: '仓库详情', purpose: '结构化摘要、元数据、README 渲染、源码树与文件内容查看', query: ['name'] },
     { path: 'methodology.html', title: '方法论', purpose: '渲染 docs/methodology 下的公开文档', query: ['doc'] },
-    { path: 'ai-guide.html', title: '给 AI 用', purpose: '怎么把站点交给 AI Agent 并按方法论执行任务' }
+    { path: 'ai-guide.html', title: 'AI 小白云端执行版', purpose: '面向 AI 小白：云端执行流程说明、新手引导、可一键复制完整提示词' },
+    { path: 'cloud-prompt.md', title: 'AI 小白云端执行版完整任务书', purpose: '给豆包工作 / Trae 云电脑的 AI 直接阅读并执行的完整提示词（含环境判断、新手引导、执行流程与红线）' }
   ],
   docs: docs.map(d => ({ id: d.id, path: `docs/methodology/${d.file}`, title: d.title })),
   data: [
     { path: 'data/repos.js', purpose: '首页仓库清单（内联 JS 变量，兼容 file:// 打开）' },
     { path: 'data/repos/<slug>.js', purpose: '单仓库详情数据（摘要 + README + 源码树 + 文件内容）' },
-    { path: 'data/docs.js', purpose: '方法论全文（内联 JS 变量）' }
+    { path: 'data/docs.js', purpose: '方法论全文（内联 JS 变量）' },
+    { path: 'data/cloud-prompt.js', purpose: 'AI 小白云端执行版提示词内联数据（供 ai-guide.html 复制按钮使用）' }
   ],
   counts: {
     repos: repos.length,
@@ -432,4 +446,4 @@ const manifest = {
 fs.writeFileSync(path.join(SITE, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf8');
 
 console.log(`\n生成完成：仓库 ${repos.length}（成功 ${okCount}），方法论 ${docs.length} 篇`);
-console.log('输出：data/repos.json, site/data/repos.js, site/data/repos/*.js, site/data/docs.js, site/llms.txt, site/manifest.json');
+console.log('输出：data/repos.json, site/data/repos.js, site/data/repos/*.js, site/data/docs.js, site/data/cloud-prompt.js, site/llms.txt, site/manifest.json');

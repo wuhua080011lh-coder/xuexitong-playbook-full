@@ -6,8 +6,9 @@
 任何 AI Agent 拿到本站点地址或目录后，必须先读 AGENTS.md，再读方法论目录，然后才可动手。
 动手前先只读确认登录态与任务点状态；遇到登录、验证码、页面状态不确定立刻暂停并询问用户；
 提交类操作逐项执行并回查，结果不明不得重放。
+如果用户是 AI 小白 / 要求在云电脑或手机云电脑执行：先读 AGENTS.md 第 0.1 节，再读 cloud-prompt.md，严格按其 Part A / Part B 执行。
 
-生成时间：2026-12-19T10:12:02.913Z
+生成时间：2026-12-19T10:52:09.757Z
 镜像仓库：55 个（成功 55 个）
 
 ## 入口
@@ -15,7 +16,8 @@
 - [AGENTS.md](AGENTS.md)：AI 行为规则与红线（必读）
 - [index.html](index.html)：仓库总览（搜索 / 分类 / 排序 / 筛选）
 - [methodology.html](methodology.html)：方法论正文
-- [ai-guide.html](ai-guide.html)：怎么让 AI 按站点执行任务
+- [ai-guide.html](ai-guide.html)：AI 小白云端执行版说明（手机可读、可复制完整提示词）
+- [cloud-prompt.md](cloud-prompt.md)：AI 小白云端执行版完整任务书（云电脑 / 手机云电脑场景，AI 直接读它）
 - [manifest.json](manifest.json)：站点机器可读清单
 - [data/repos.json](../data/repos.json)：仓库清单结构化数据
 

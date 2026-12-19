@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>怎么让 AI 按站点执行任务 · 学习通自动化知识库</title>
+<title>AI 小白云端执行版 · 学习通自动化知识库</title>
+<meta name="description" content="面向 AI 小白的学习通清任务点云端执行说明书：把网页或提示词发给 AI，照着点按钮、扫码即可，支持手机云电脑 / Trae 云电脑。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -17,7 +18,7 @@
     <nav class="nav-links">
       <a href="index.html">仓库</a>
       <a href="methodology.html">方法论</a>
-      <a href="ai-guide.html">给 AI 用</a>
+      <a href="ai-guide.html">小白云端版</a>
       <a href="repos/" target="_blank" rel="noopener">本地镜像</a>
     </nav>
   </div>
@@ -26,187 +27,117 @@
 <main class="wrap-narrow" style="padding-top:34px;padding-bottom:80px">
 
   <div class="crumb" style="margin-bottom:12px">
-    <a href="index.html">首页</a><span>/</span><span>给 AI 用</span>
+    <a href="index.html">首页</a><span>/</span><span>AI 小白云端执行版</span>
   </div>
 
-  <h1 style="font-size:clamp(1.6rem,3.8vw,2.1rem);margin-bottom:12px">怎么让 AI 按这个站点执行任务</h1>
-  <p class="lede" style="margin-bottom:28px">
-    本站点同时面向两类读者：人，和 AI。这一页说明**把站点交给 AI 之后，应该怎么开始、怎么约束、怎么验收**。
-    核心思路只有一句：让 AI 先读规则，再只读确认状态，最后一步一步做并回查——而不是让它"直接开干"。
+  <div class="eyebrow">AI Beginner · Cloud Ready</div>
+  <h1 style="font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.25;margin:0 0 12px">
+    把这一页交给 AI，照着点按钮、扫码就行
+  </h1>
+  <p class="lede" style="margin-bottom:24px">
+    不用懂任何技术词，也不用改设置。把下面的提示词（或本页链接）发给支持云电脑的 AI ——
+    豆包工作、Trae 云端电脑 / SOLO 都可以 —— AI 会先判断自己能不能跑，不能跑就一步一步带你打开云电脑。
   </p>
 
-  <div class="note note-ok">
-    <div>
-      <b>站点已经内置了给 AI 的入口文件：</b>
-      <code>AGENTS.md</code>（行为规则）、<code>llms.txt</code>（内容索引）、<code>manifest.json</code>（机器可读清单）。
-      只要你给出站点地址或本地目录，AI 就能自己找到它们。
-    </div>
+  <div class="note note-ok" style="display:block">
+    <b>云端可执行：</b>只要 AI 所在的云电脑有终端、浏览器和联网能力即可；手机端没有云电脑时，
+    AI 会先引导你切到云端模式，不会硬让你在手机上折腾。整份说明书不依赖你电脑上的任何文件。
   </div>
 
-  <div class="md">
+  <div class="action-row" style="margin:20px 0 8px">
+    <button class="btn btn-primary" type="button" id="copy-prompt">复制完整提示词（发给 AI）</button>
+    <a class="btn" href="cloud-prompt.md" target="_blank" rel="noopener">打开纯文本说明书</a>
+    <a class="btn" href="AGENTS.md" target="_blank" rel="noopener">AI 行为规则 AGENTS.md</a>
+  </div>
 
-    <h2>1. 三种交付方式</h2>
+  <div class="md" style="margin-top:34px">
 
-    <table>
-      <thead><tr><th>方式</th><th>怎么给</th><th>适用场景</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><b>给网址</b></td>
-          <td>把站点部署后的 URL 发给 AI，例如 <code>https://example.com/</code></td>
-          <td>AI 有联网抓取能力</td>
-        </tr>
-        <tr>
-          <td><b>给目录</b></td>
-          <td>把本地目录路径发给 AI，例如 <code>D:\path\to\site\</code></td>
-          <td>AI 能读写本地文件（推荐）</td>
-        </tr>
-        <tr>
-          <td><b>给文件</b></td>
-          <td>直接上传 <code>AGENTS.md</code> + <code>docs/methodology/</code> 下的文档</td>
-          <td>AI 只能接收附件</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <h2>2. AI 必须遵守的启动顺序</h2>
-
-    <p>任何人（或 AI）拿到站点后，正确的第一步不是"打开首页看看"，而是按固定顺序读三样东西：</p>
-
+    <h2>你全程只需要做三件事</h2>
     <ol>
-      <li><b><code>AGENTS.md</code></b> —— 行为规则与红线，读完才知道哪些事不能做；</li>
-      <li><b><code>llms.txt</code></b> —— 内容索引，知道方法论有几篇、镜像仓库怎么找；</li>
-      <li><b><code>docs/methodology/</code></b> —— 按 01 → 08 的顺序读，建立完整心智模型。</li>
+      <li><b>点一下按钮</b> —— 当 AI 说「找到云电脑 / 全部权限 / 允许」时，按它说的点。</li>
+      <li><b>扫一次码</b> —— 用手机学习通 App 扫 AI 发给你的二维码；二维码过期了让 AI 重截。</li>
+      <li><b>等结果</b> —— 其余时间不用管，跑完 AI 会给你一张结果表。</li>
     </ol>
 
-    <blockquote>
-      少读一步的后果很具体：不读 AGENTS.md，AI 可能会在遇到验证码时自动重试；不读 03，AI 会用"页面上显示已完成"来判断任务点，从而漏做。
-    </blockquote>
-
-    <h2>3. 四条执行铁律</h2>
-
-    <div class="note note-warn">
-      <div>
-        <b>① 先只读，后动手。</b>任何操作前，先拉一次 <code>cards</code> 页确认登录态与任务点状态，把"哪些未完成"列出来给用户看。
-      </div>
-    </div>
-    <div class="note note-warn">
-      <div>
-        <b>② 遇不确定立刻停。</b>登录失效、出现验证码、页面结构异常、返回内容与文档不符——四种情况一律暂停并询问用户，不允许"再试一次"。
-      </div>
-    </div>
-    <div class="note note-warn">
-      <div>
-        <b>③ 一次只做一项，做完回查。</b>提交类操作必须逐项执行，每项结束后重新拉 <code>cards</code> 确认 <code>job</code> 消失。
-      </div>
-    </div>
-    <div class="note note-danger">
-      <div>
-        <b>④ 结果不明不得重放。</b>提交请求发出但没拿到响应时，先只读复核；确认未生效才可重做一次，且必须记录。
-      </div>
-    </div>
-
-    <h2>4. 一段可以直接复制的提示词</h2>
-
-    <p>把下面这段连同站点地址/目录一起发给 AI，比只说"帮我刷课"有效得多：</p>
-
-    <div class="viewer-head" style="border-radius:var(--radius) var(--radius) 0 0">
-      <span class="path">prompt.txt</span>
-      <button class="copy-btn" data-copy="prompt-1">复制</button>
-    </div>
-    <pre class="code" id="prompt-1">你现在的任务：按我提供的「学习通自动化知识库」站点执行任务。
-
-站点地址/目录：&lt;在这里粘贴 URL 或本地路径&gt;
-
-执行前必须完成（不要跳过）：
-1. 读 AGENTS.md，确认行为规则与禁止事项；
-2. 读 llms.txt，了解站点结构；
-3. 读 docs/methodology/ 下 01 到 08，建立完整流程认知。
-
-然后按这个节奏工作：
-- 第一步只读：拉 cards 页，列出每个 kid 下未完成的任务点（job 字段仍存在的），
-  把清单给我确认，这一步不要提交任何东西。
-- 我确认后，你一次只处理一个任务点，做完立刻重新拉 cards 回查。
-- 遇到登录失效 / 验证码 / 页面异常 / 返回与文档不符，立刻停下并告诉我现象，
-  不要重试、不要换参数硬试、不要并发。
-- 全部做完后，输出一份对照表：任务点、处理方式、回查结果（job 是否消失）。
-
-不允许做的事：考试作弊、伪造签到、绕过监考、代刷他人账号、并发请求、自动登录。
-如果我的要求触及这些，直接拒绝并说明原因。</pre>
-
-    <h2>5. 交接清单（给人看的）</h2>
-
-    <p>每次把站点交给 AI 之前，自己先确认这几项：</p>
-
-    <ul>
-      <li>浏览器已登录，且当前标签页是学习通域名下的页面；</li>
-      <li>已经打开目标课程，手上有 <code>courseid</code> / <code>clazzid</code> / <code>cpi</code>；</li>
-      <li>知道这次要处理哪一类任务点（测验 / 投票 / 视频 / 文档），不要一次全丢给 AI；</li>
-      <li>明确告诉 AI"只做这一类"，并在它做完后自己抽查一两个；</li>
-      <li>确认没有其他设备在同时操作同一个账号。</li>
-    </ul>
-
-    <h2>6. 常见的四种"AI 翻车"</h2>
-
+    <h2>AI 会先自己判断当前环境</h2>
     <table>
-      <thead><tr><th>现象</th><th>根因</th><th>怎么防</th></tr></thead>
+      <thead>
+        <tr><th>情况</th><th>AI 会怎么做</th></tr>
+      </thead>
       <tbody>
         <tr>
-          <td>AI 说"已完成"，但任务点没消失</td>
-          <td>它看的是页面角标，而不是 <code>cards</code> 里的 <code>job</code></td>
-          <td>要求它每次判断都贴出 <code>job</code> 字段的原始值</td>
+          <td><b>A. 环境都有</b><br>能联网 + 有浏览器/终端/云电脑</td>
+          <td>说开场白后直接开始执行。</td>
         </tr>
         <tr>
-          <td>同一个测验交了三次</td>
-          <td>提交后没回查就重试</td>
-          <td>把"回查"写进任务步骤，要求贴回查结果</td>
+          <td><b>B. 在云电脑里，但缺组件</b></td>
+          <td>先自动补齐 Python 包与浏览器；装不上会把报错原文给你并停下，不会硬跑。</td>
         </tr>
         <tr>
-          <td>分数异常低</td>
-          <td>用了显示字母而不是 <code>data</code> 字母</td>
-          <td>要求它先输出"每题显示字母 vs data 字母"对照</td>
-        </tr>
-        <tr>
-          <td>账号被要求验证码</td>
-          <td>并发或高频</td>
-          <td>明确写"并发度 1、间隔 3–7 秒随机"</td>
+          <td><b>C. 没有云电脑 / 无法联网</b><br>手机版豆包工作、手机 Trae、本地模式</td>
+          <td>进入新手引导，一步一步带你打开云电脑，不让你自己研究设置。</td>
         </tr>
       </tbody>
     </table>
 
-    <h2>7. 为什么要把规则写进站点，而不是每次口述</h2>
+    <h2>如果 AI 让你设置云电脑，通常只有 4 步</h2>
+    <ol>
+      <li><b>选执行环境：</b>在输入框附近找带「云端 / 云电脑 / 执行环境」字样的按钮，选「云端电脑 / 云电脑」。</li>
+      <li><b>开权限：</b>弹出「允许 / 授权 / 完全访问 / 自动执行」全部点允许；有「全部权限」开关就打开。</li>
+      <li><b>选模型（有就选）：</b>输入框旁边有模型选择就选 <code>DeepSeek V4.1 Flash</code>，推理强度调到最高；没有就跳过。</li>
+      <li><b>回「继续」：</b>设置好后，把本页链接或提示词再发给 AI 一次，回它「继续」。</li>
+    </ol>
 
-    <p>因为 AI 的上下文会丢、会压缩、会被新指令覆盖。把规则固化在 <code>AGENTS.md</code> 里，等于给每次对话装了一个"复位按钮"：</p>
+    <h2>AI 执行时会遵守的红线</h2>
+    <div class="note note-warn" style="display:block">
+      <ul style="margin:0;padding-left:1.2em">
+        <li><b>一次只做一个请求</b>，不并发、不高频重试；遇到图形验证码 / 滑块 / 登录失效会<b>立刻停下</b>并截图找你。</li>
+        <li><b>永远不问你</b>课程 ID、班级 ID、章节 ID、验证码答案，也不要求你提供密码、Cookie。</li>
+        <li>每一步提交后都会<b>重新检查任务点是否真的消失</b>，不重复提交已成功的任务。</li>
+        <li>投票已结束时如实记为无法完成，不绕过；<b>不用于考试作弊、伪造签到、绕过监考或代刷牟利</b>。</li>
+      </ul>
+    </div>
 
-    <ul>
-      <li>换一个 AI、换一次会话，行为一致；</li>
-      <li>规则是公开可审计的，出问题能定位到是哪一条没被遵守；</li>
-      <li>方法论迭代时只改一处，所有 AI 同时生效。</li>
-    </ul>
-
-    <blockquote>
-      一句话总结：<b>人负责判断该不该做，AI 负责把该做的事做对。</b>
-    </blockquote>
-
+    <h2>完整提示词（AI 小白云端执行版）</h2>
+    <p>
+      下面就是发给 AI 的完整说明书。点上方「复制完整提示词」，直接粘贴到豆包工作 / Trae 对话框即可；
+      AI 也可以直接读 <a href="cloud-prompt.md">cloud-prompt.md</a>。
+    </p>
   </div>
+
+  <div class="viewer-head" style="margin-top:18px">
+    <span class="path">cloud-prompt.md</span>
+    <button class="copy-btn" type="button" id="copy-prompt-2">复制</button>
+  </div>
+  <pre class="code" id="cloud-prompt" style="max-height:560px">正在加载提示词…</pre>
+
 </main>
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <span>本站为纯静态离线站点，示例中的路径请按实际情况替换。</span>
-    <span>仅供学习与技术交流</span>
+    <span>仅供学习与技术交流 · 请遵守学校规定与平台用户协议</span>
+    <span>原创内容采用 MIT License</span>
   </div>
 </footer>
 
+<script src="data/cloud-prompt.js"></script>
 <script src="assets/app.js"></script>
 <script>
   (function () {
     U.markNav();
-    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    var pre = document.getElementById('cloud-prompt');
+    var text = window.CLOUD_PROMPT || '未找到 cloud-prompt.js，请直接打开 cloud-prompt.md。';
+    pre.textContent = text;
+
+    function bind(id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
       btn.addEventListener('click', function () {
-        var el = document.getElementById(btn.getAttribute('data-copy'));
-        U.copy(el ? el.textContent : '', btn);
+        U.copy(text, btn);
       });
-    });
+    }
+    bind('copy-prompt');
+    bind('copy-prompt-2');
   })();
 </script>
 </body>

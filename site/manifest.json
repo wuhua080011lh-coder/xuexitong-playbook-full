@@ -2,15 +2,17 @@
   "name": "学习通自动化知识库",
   "slug": "xuexitong-playbook-site",
   "description": "学习通 / 超星自动化相关开源项目的离线镜像，以及浏览器同源接口实操方法论。",
-  "version": "1.0.0",
-  "generated_at": "2026-12-19T10:12:02.913Z",
+  "version": "1.1.0",
+  "generated_at": "2026-12-19T10:52:09.757Z",
   "language": "zh-CN",
   "static": true,
   "offline": true,
+  "cloud_ready": true,
   "entrypoints": {
     "agent": "AGENTS.md",
     "llms": "llms.txt",
-    "human": "index.html"
+    "human": "index.html",
+    "beginner_cloud": "cloud-prompt.md"
   },
   "pages": [
     {
@@ -36,8 +38,13 @@
     },
     {
       "path": "ai-guide.html",
-      "title": "给 AI 用",
-      "purpose": "怎么把站点交给 AI Agent 并按方法论执行任务"
+      "title": "AI 小白云端执行版",
+      "purpose": "面向 AI 小白：云端执行流程说明、新手引导、可一键复制完整提示词"
+    },
+    {
+      "path": "cloud-prompt.md",
+      "title": "AI 小白云端执行版完整任务书",
+      "purpose": "给豆包工作 / Trae 云电脑的 AI 直接阅读并执行的完整提示词（含环境判断、新手引导、执行流程与红线）"
     }
   ],
   "docs": [
@@ -94,6 +101,10 @@
     {
       "path": "data/docs.js",
       "purpose": "方法论全文（内联 JS 变量）"
+    },
+    {
+      "path": "data/cloud-prompt.js",
+      "purpose": "AI 小白云端执行版提示词内联数据（供 ai-guide.html 复制按钮使用）"
     }
   ],
   "counts": {
