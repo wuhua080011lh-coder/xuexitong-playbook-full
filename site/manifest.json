@@ -1,0 +1,712 @@
+{
+  "name": "学习通自动化知识库",
+  "slug": "xuexitong-playbook-site",
+  "description": "学习通 / 超星自动化相关开源项目的离线镜像，以及浏览器同源接口实操方法论。",
+  "version": "1.0.0",
+  "generated_at": "2026-12-19T10:12:02.913Z",
+  "language": "zh-CN",
+  "static": true,
+  "offline": true,
+  "entrypoints": {
+    "agent": "AGENTS.md",
+    "llms": "llms.txt",
+    "human": "index.html"
+  },
+  "pages": [
+    {
+      "path": "index.html",
+      "title": "仓库总览",
+      "purpose": "搜索、按分类/Star/更新时间筛选排序、仓库卡片"
+    },
+    {
+      "path": "repo.html",
+      "title": "仓库详情",
+      "purpose": "结构化摘要、元数据、README 渲染、源码树与文件内容查看",
+      "query": [
+        "name"
+      ]
+    },
+    {
+      "path": "methodology.html",
+      "title": "方法论",
+      "purpose": "渲染 docs/methodology 下的公开文档",
+      "query": [
+        "doc"
+      ]
+    },
+    {
+      "path": "ai-guide.html",
+      "title": "给 AI 用",
+      "purpose": "怎么把站点交给 AI Agent 并按方法论执行任务"
+    }
+  ],
+  "docs": [
+    {
+      "id": "01-原理总览",
+      "path": "docs/methodology/01-原理总览.md",
+      "title": "原理总览：学习通任务点自动化的两条路线"
+    },
+    {
+      "id": "02-环境与登录",
+      "path": "docs/methodology/02-环境与登录.md",
+      "title": "环境与登录"
+    },
+    {
+      "id": "03-数据结构与任务点",
+      "path": "docs/methodology/03-数据结构与任务点.md",
+      "title": "数据结构与任务点"
+    },
+    {
+      "id": "04-章节测验全流程",
+      "path": "docs/methodology/04-章节测验全流程.md",
+      "title": "章节测验全流程"
+    },
+    {
+      "id": "05-投票与问卷",
+      "path": "docs/methodology/05-投票与问卷.md",
+      "title": "投票与问卷"
+    },
+    {
+      "id": "06-视频与文档任务点",
+      "path": "docs/methodology/06-视频与文档任务点.md",
+      "title": "视频与文档任务点"
+    },
+    {
+      "id": "07-风控与合规",
+      "path": "docs/methodology/07-风控与合规.md",
+      "title": "频率控制与合规边界"
+    },
+    {
+      "id": "08-常见问题",
+      "path": "docs/methodology/08-常见问题.md",
+      "title": "常见问题与排查顺序"
+    }
+  ],
+  "data": [
+    {
+      "path": "data/repos.js",
+      "purpose": "首页仓库清单（内联 JS 变量，兼容 file:// 打开）"
+    },
+    {
+      "path": "data/repos/<slug>.js",
+      "purpose": "单仓库详情数据（摘要 + README + 源码树 + 文件内容）"
+    },
+    {
+      "path": "data/docs.js",
+      "purpose": "方法论全文（内联 JS 变量）"
+    }
+  ],
+  "counts": {
+    "repos": 55,
+    "mirrored": 55,
+    "categories": 9,
+    "methodology_docs": 8
+  },
+  "repos": [
+    {
+      "slug": "ocsjs__ocsjs",
+      "full_name": "ocsjs/ocsjs",
+      "stars": 6219,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "46d2f31ef7a2d7164b9df4fd62295f72f59273f9",
+      "local_path": "site/repos/ocsjs__ocsjs/",
+      "summary": "docs/repos/ocsjs__ocsjs.md",
+      "html_url": "https://github.com/ocsjs/ocsjs"
+    },
+    {
+      "slug": "chaolucky18__xuexitongScript",
+      "full_name": "chaolucky18/xuexitongScript",
+      "stars": 4670,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "4faf6b66c56e37e82dcac9b3cff93fd9864bdde5",
+      "local_path": "site/repos/chaolucky18__xuexitongScript/",
+      "summary": "docs/repos/chaolucky18__xuexitongScript.md",
+      "html_url": "https://github.com/chaolucky18/xuexitongScript"
+    },
+    {
+      "slug": "Samueli924__chaoxing",
+      "full_name": "Samueli924/chaoxing",
+      "stars": 4084,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "f4c9b3979ba9ae6577a6ea302317817136254e75",
+      "local_path": "site/repos/Samueli924__chaoxing/",
+      "summary": "docs/repos/Samueli924__chaoxing.md",
+      "html_url": "https://github.com/Samueli924/chaoxing"
+    },
+    {
+      "slug": "CodFrm__cxmooc-tools",
+      "full_name": "CodFrm/cxmooc-tools",
+      "stars": 2783,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "2b81f7b55a68ea2ceb6ea0312a6791ebf3ed3dc5",
+      "local_path": "site/repos/CodFrm__cxmooc-tools/",
+      "summary": "docs/repos/CodFrm__cxmooc-tools.md",
+      "html_url": "https://github.com/CodFrm/cxmooc-tools"
+    },
+    {
+      "slug": "aquamarine5__ChaoxingSignFaker",
+      "full_name": "aquamarine5/ChaoxingSignFaker",
+      "stars": 1970,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "9e46626845f36df7bae8d4efc390cc9ec7ce02bf",
+      "local_path": "site/repos/aquamarine5__ChaoxingSignFaker/",
+      "summary": "docs/repos/aquamarine5__ChaoxingSignFaker.md",
+      "html_url": "https://github.com/aquamarine5/ChaoxingSignFaker"
+    },
+    {
+      "slug": "cxOrz__chaoxing-signin",
+      "full_name": "cxOrz/chaoxing-signin",
+      "stars": 1843,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "946df7ce94a749450894dcf243bca4eaec891db0",
+      "local_path": "site/repos/cxOrz__chaoxing-signin/",
+      "summary": "docs/repos/cxOrz__chaoxing-signin.md",
+      "html_url": "https://github.com/cxOrz/chaoxing-signin"
+    },
+    {
+      "slug": "lispringing__SuperStar",
+      "full_name": "lispringing/SuperStar",
+      "stars": 995,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "20c52fa256711b64f352f8bb2cc4c0bc1fa06da8",
+      "local_path": "site/repos/lispringing__SuperStar/",
+      "summary": "docs/repos/lispringing__SuperStar.md",
+      "html_url": "https://github.com/lispringing/SuperStar"
+    },
+    {
+      "slug": "Dainoar__SuperAutoStudy",
+      "full_name": "Dainoar/SuperAutoStudy",
+      "stars": 913,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "e3297c2740d669ec242b01b3e8ab8000aa35f249",
+      "local_path": "site/repos/Dainoar__SuperAutoStudy/",
+      "summary": "docs/repos/Dainoar__SuperAutoStudy.md",
+      "html_url": "https://github.com/Dainoar/SuperAutoStudy"
+    },
+    {
+      "slug": "AneryCoft__course_helper",
+      "full_name": "AneryCoft/course_helper",
+      "stars": 720,
+      "category": "桌面客户端",
+      "fetch_status": "ok",
+      "commit": "d9dc834962dd72fac09d2efb944bf8643bf7c84e",
+      "local_path": "site/repos/AneryCoft__course_helper/",
+      "summary": "docs/repos/AneryCoft__course_helper.md",
+      "html_url": "https://github.com/AneryCoft/course_helper"
+    },
+    {
+      "slug": "eric-gitta-moore__chaoxing-sign-app",
+      "full_name": "eric-gitta-moore/chaoxing-sign-app",
+      "stars": 639,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "e9af3e64a247a577d07fe1336deff44623cfd7b5",
+      "local_path": "site/repos/eric-gitta-moore__chaoxing-sign-app/",
+      "summary": "docs/repos/eric-gitta-moore__chaoxing-sign-app.md",
+      "html_url": "https://github.com/eric-gitta-moore/chaoxing-sign-app"
+    },
+    {
+      "slug": "yatori-dev__yatori-go-console",
+      "full_name": "yatori-dev/yatori-go-console",
+      "stars": 634,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "c062b4dacf3e9ce9afad16ab7671558a2fb38e03",
+      "local_path": "site/repos/yatori-dev__yatori-go-console/",
+      "summary": "docs/repos/yatori-dev__yatori-go-console.md",
+      "html_url": "https://github.com/yatori-dev/yatori-go-console"
+    },
+    {
+      "slug": "yuban10703__chaoxingsign",
+      "full_name": "yuban10703/chaoxingsign",
+      "stars": 611,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "173825baeaf824604c311d68109a442aba4dc1ea",
+      "local_path": "site/repos/yuban10703__chaoxingsign/",
+      "summary": "docs/repos/yuban10703__chaoxingsign.md",
+      "html_url": "https://github.com/yuban10703/chaoxingsign"
+    },
+    {
+      "slug": "unraous__uxuescript",
+      "full_name": "unraous/uxuescript",
+      "stars": 535,
+      "category": "桌面客户端",
+      "fetch_status": "ok",
+      "commit": "55e678d4ac2f307598b59dff6157766570c1d56d",
+      "local_path": "site/repos/unraous__uxuescript/",
+      "summary": "docs/repos/unraous__uxuescript.md",
+      "html_url": "https://github.com/unraous/uxuescript"
+    },
+    {
+      "slug": "ColdThunder11__ChaoXingDownload",
+      "full_name": "ColdThunder11/ChaoXingDownload",
+      "stars": 489,
+      "category": "资源下载",
+      "fetch_status": "ok",
+      "commit": "cb912d692b94ad6f733f36154a90a4588c18cc8e",
+      "local_path": "site/repos/ColdThunder11__ChaoXingDownload/",
+      "summary": "docs/repos/ColdThunder11__ChaoXingDownload.md",
+      "html_url": "https://github.com/ColdThunder11/ChaoXingDownload"
+    },
+    {
+      "slug": "3425734131__GoodSign",
+      "full_name": "3425734131/GoodSign",
+      "stars": 456,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "7ab3aea15055adc581db6ace49519fdd151671b7",
+      "local_path": "site/repos/3425734131__GoodSign/",
+      "summary": "docs/repos/3425734131__GoodSign.md",
+      "html_url": "https://github.com/3425734131/GoodSign"
+    },
+    {
+      "slug": "liuyunfz__chaoxing_tool",
+      "full_name": "liuyunfz/chaoxing_tool",
+      "stars": 420,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "40a8262310208c4e6598514b1bb54a57ecb5b29b",
+      "local_path": "site/repos/liuyunfz__chaoxing_tool/",
+      "summary": "docs/repos/liuyunfz__chaoxing_tool.md",
+      "html_url": "https://github.com/liuyunfz/chaoxing_tool"
+    },
+    {
+      "slug": "lifegpc__fuckchaoxing",
+      "full_name": "lifegpc/fuckchaoxing",
+      "stars": 363,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "f9ce7a3949e1754f5f38b578a5a099bbf7d8b738",
+      "local_path": "site/repos/lifegpc__fuckchaoxing/",
+      "summary": "docs/repos/lifegpc__fuckchaoxing.md",
+      "html_url": "https://github.com/lifegpc/fuckchaoxing"
+    },
+    {
+      "slug": "Xposed-Modules-Repo__com.yinshibai.chaoxingx",
+      "full_name": "Xposed-Modules-Repo/com.yinshibai.chaoxingx",
+      "stars": 361,
+      "category": "桌面客户端",
+      "fetch_status": "ok",
+      "commit": "0992e2780716752bc43c439dbfd55831fbd455d2",
+      "local_path": "site/repos/Xposed-Modules-Repo__com.yinshibai.chaoxingx/",
+      "summary": "docs/repos/Xposed-Modules-Repo__com.yinshibai.chaoxingx.md",
+      "html_url": "https://github.com/Xposed-Modules-Repo/com.yinshibai.chaoxingx"
+    },
+    {
+      "slug": "purpleru__AutoStudy",
+      "full_name": "purpleru/AutoStudy",
+      "stars": 338,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "e08dabaa20cbace94c321c6393c61f8649eafe6c",
+      "local_path": "site/repos/purpleru__AutoStudy/",
+      "summary": "docs/repos/purpleru__AutoStudy.md",
+      "html_url": "https://github.com/purpleru/AutoStudy"
+    },
+    {
+      "slug": "notnotype__xxt",
+      "full_name": "notnotype/xxt",
+      "stars": 318,
+      "category": "题库与答题",
+      "fetch_status": "ok",
+      "commit": "a4ada1fba818e2c8339c6389b90c78a2448a2693",
+      "local_path": "site/repos/notnotype__xxt/",
+      "summary": "docs/repos/notnotype__xxt.md",
+      "html_url": "https://github.com/notnotype/xxt"
+    },
+    {
+      "slug": "destoryD__chaoxing-api",
+      "full_name": "destoryD/chaoxing-api",
+      "stars": 271,
+      "category": "题库与答题",
+      "fetch_status": "ok",
+      "commit": "97af26c906656e0c09c277c2a9d4e08d85a3a486",
+      "local_path": "site/repos/destoryD__chaoxing-api/",
+      "summary": "docs/repos/destoryD__chaoxing-api.md",
+      "html_url": "https://github.com/destoryD/chaoxing-api"
+    },
+    {
+      "slug": "DaRin1403__xuexitong-autostudy",
+      "full_name": "DaRin1403/xuexitong-autostudy",
+      "stars": 247,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "12ae23c5ee07e802fa8cc3365ec3b38870d02be1",
+      "local_path": "site/repos/DaRin1403__xuexitong-autostudy/",
+      "summary": "docs/repos/DaRin1403__xuexitong-autostudy.md",
+      "html_url": "https://github.com/DaRin1403/xuexitong-autostudy"
+    },
+    {
+      "slug": "clansty__superstar-checkin",
+      "full_name": "clansty/superstar-checkin",
+      "stars": 225,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "1e6b9ed270a90de48905c226e5e72277d4808f77",
+      "local_path": "site/repos/clansty__superstar-checkin/",
+      "summary": "docs/repos/clansty__superstar-checkin.md",
+      "html_url": "https://github.com/clansty/superstar-checkin"
+    },
+    {
+      "slug": "LnYo-Cly__ChaoXingAutoSign",
+      "full_name": "LnYo-Cly/ChaoXingAutoSign",
+      "stars": 210,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "b5a64b0030d4838f1f73843802c739f5e4ec1cd8",
+      "local_path": "site/repos/LnYo-Cly__ChaoXingAutoSign/",
+      "summary": "docs/repos/LnYo-Cly__ChaoXingAutoSign.md",
+      "html_url": "https://github.com/LnYo-Cly/ChaoXingAutoSign"
+    },
+    {
+      "slug": "SocialSisterYi__xuexiaoyi-to-xuexitong-tampermonkey-proxy",
+      "full_name": "SocialSisterYi/xuexiaoyi-to-xuexitong-tampermonkey-proxy",
+      "stars": 209,
+      "category": "题库与答题",
+      "fetch_status": "ok",
+      "commit": "3598d5595d6c4256f3da905dd6244af0699c4dfa",
+      "local_path": "site/repos/SocialSisterYi__xuexiaoyi-to-xuexitong-tampermonkey-proxy/",
+      "summary": "docs/repos/SocialSisterYi__xuexiaoyi-to-xuexitong-tampermonkey-proxy.md",
+      "html_url": "https://github.com/SocialSisterYi/xuexiaoyi-to-xuexitong-tampermonkey-proxy"
+    },
+    {
+      "slug": "kuizuo__chaoxing-sign",
+      "full_name": "kuizuo/chaoxing-sign",
+      "stars": 209,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "5e9f188367c9dfdb6199d18f482849afff32c41f",
+      "local_path": "site/repos/kuizuo__chaoxing-sign/",
+      "summary": "docs/repos/kuizuo__chaoxing-sign.md",
+      "html_url": "https://github.com/kuizuo/chaoxing-sign"
+    },
+    {
+      "slug": "miraitowa__zhihuishu-chaoxingerya-shuake",
+      "full_name": "miraitowa/zhihuishu-chaoxingerya-shuake",
+      "stars": 202,
+      "category": "资料汇总",
+      "fetch_status": "ok",
+      "commit": "fd11bb8237b54273da4b8edced901f637183c52d",
+      "local_path": "site/repos/miraitowa__zhihuishu-chaoxingerya-shuake/",
+      "summary": "docs/repos/miraitowa__zhihuishu-chaoxingerya-shuake.md",
+      "html_url": "https://github.com/miraitowa/zhihuishu-chaoxingerya-shuake"
+    },
+    {
+      "slug": "zhu-hailin__chaoxing-ai-assistant",
+      "full_name": "zhu-hailin/chaoxing-ai-assistant",
+      "stars": 190,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "0eef06c4bf199848015850e66e8dd88b9803fa41",
+      "local_path": "site/repos/zhu-hailin__chaoxing-ai-assistant/",
+      "summary": "docs/repos/zhu-hailin__chaoxing-ai-assistant.md",
+      "html_url": "https://github.com/zhu-hailin/chaoxing-ai-assistant"
+    },
+    {
+      "slug": "EnderWolf006__XBT",
+      "full_name": "EnderWolf006/XBT",
+      "stars": 162,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "fb15ac0f1a19a2e7b5e238b1eeb15d4056df96fc",
+      "local_path": "site/repos/EnderWolf006__XBT/",
+      "summary": "docs/repos/EnderWolf006__XBT.md",
+      "html_url": "https://github.com/EnderWolf006/XBT"
+    },
+    {
+      "slug": "Levitans__XueXiTongAutoFlush",
+      "full_name": "Levitans/XueXiTongAutoFlush",
+      "stars": 116,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "9c5ef60bef787b1b9701b99f67cee97707db8568",
+      "local_path": "site/repos/Levitans__XueXiTongAutoFlush/",
+      "summary": "docs/repos/Levitans__XueXiTongAutoFlush.md",
+      "html_url": "https://github.com/Levitans/XueXiTongAutoFlush"
+    },
+    {
+      "slug": "lyj0309__chaoxing-xuexitong-autoflush",
+      "full_name": "lyj0309/chaoxing-xuexitong-autoflush",
+      "stars": 106,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "de4f5e00591d67848855562c3c99934d430e20bf",
+      "local_path": "site/repos/lyj0309__chaoxing-xuexitong-autoflush/",
+      "summary": "docs/repos/lyj0309__chaoxing-xuexitong-autoflush.md",
+      "html_url": "https://github.com/lyj0309/chaoxing-xuexitong-autoflush"
+    },
+    {
+      "slug": "Pybsama__Caochaoxing",
+      "full_name": "Pybsama/Caochaoxing",
+      "stars": 92,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "d7e0bdd6b93b416104f5757dfe5f3264fc5aa797",
+      "local_path": "site/repos/Pybsama__Caochaoxing/",
+      "summary": "docs/repos/Pybsama__Caochaoxing.md",
+      "html_url": "https://github.com/Pybsama/Caochaoxing"
+    },
+    {
+      "slug": "pang-qin__chaoxing-toolkit",
+      "full_name": "pang-qin/chaoxing-toolkit",
+      "stars": 82,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "5b3b503c41e6ffb7d3a873bc85e1d14523b092a2",
+      "local_path": "site/repos/pang-qin__chaoxing-toolkit/",
+      "summary": "docs/repos/pang-qin__chaoxing-toolkit.md",
+      "html_url": "https://github.com/pang-qin/chaoxing-toolkit"
+    },
+    {
+      "slug": "March-OwO__Xuexitong-LLM-Assistant",
+      "full_name": "March-OwO/Xuexitong-LLM-Assistant",
+      "stars": 82,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "1a6a9a25593b1ed3059e3533e592db451ace230f",
+      "local_path": "site/repos/March-OwO__Xuexitong-LLM-Assistant/",
+      "summary": "docs/repos/March-OwO__Xuexitong-LLM-Assistant.md",
+      "html_url": "https://github.com/March-OwO/Xuexitong-LLM-Assistant"
+    },
+    {
+      "slug": "SSmJaE__XueXiTongSign_Electron",
+      "full_name": "SSmJaE/XueXiTongSign_Electron",
+      "stars": 80,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "6321b9c6e292c15125704fbfaacd93f4424b3265",
+      "local_path": "site/repos/SSmJaE__XueXiTongSign_Electron/",
+      "summary": "docs/repos/SSmJaE__XueXiTongSign_Electron.md",
+      "html_url": "https://github.com/SSmJaE/XueXiTongSign_Electron"
+    },
+    {
+      "slug": "KirigiriSuzumiya__XueXiTong_web",
+      "full_name": "KirigiriSuzumiya/XueXiTong_web",
+      "stars": 78,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "2cb0d9edad35caf15a2f5e86385c7510d00afe0b",
+      "local_path": "site/repos/KirigiriSuzumiya__XueXiTong_web/",
+      "summary": "docs/repos/KirigiriSuzumiya__XueXiTong_web.md",
+      "html_url": "https://github.com/KirigiriSuzumiya/XueXiTong_web"
+    },
+    {
+      "slug": "RainySY__chaoxing-xuexitong-autoflush",
+      "full_name": "RainySY/chaoxing-xuexitong-autoflush",
+      "stars": 73,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "2475747091e1a9701bc61a2611345213b990d87e",
+      "local_path": "site/repos/RainySY__chaoxing-xuexitong-autoflush/",
+      "summary": "docs/repos/RainySY__chaoxing-xuexitong-autoflush.md",
+      "html_url": "https://github.com/RainySY/chaoxing-xuexitong-autoflush"
+    },
+    {
+      "slug": "Closty__chaoxing",
+      "full_name": "Closty/chaoxing",
+      "stars": 71,
+      "category": "签到专项",
+      "fetch_status": "ok",
+      "commit": "52f9fbeaf24a9dd44b7ab5a38f1658269309bc0f",
+      "local_path": "site/repos/Closty__chaoxing/",
+      "summary": "docs/repos/Closty__chaoxing.md",
+      "html_url": "https://github.com/Closty/chaoxing"
+    },
+    {
+      "slug": "chettoy__FxxkStar",
+      "full_name": "chettoy/FxxkStar",
+      "stars": 66,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "78a701db6b48b60fcb82f18b51d5104bddbfeb7a",
+      "local_path": "site/repos/chettoy__FxxkStar/",
+      "summary": "docs/repos/chettoy__FxxkStar.md",
+      "html_url": "https://github.com/chettoy/FxxkStar"
+    },
+    {
+      "slug": "yatori-dev__yatori-go-core",
+      "full_name": "yatori-dev/yatori-go-core",
+      "stars": 61,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "4a7958d63f5cd5ee590fb26363c5e650e7613966",
+      "local_path": "site/repos/yatori-dev__yatori-go-core/",
+      "summary": "docs/repos/yatori-dev__yatori-go-core.md",
+      "html_url": "https://github.com/yatori-dev/yatori-go-core"
+    },
+    {
+      "slug": "bclswl0827__Fuck-ChaoXing",
+      "full_name": "bclswl0827/Fuck-ChaoXing",
+      "stars": 57,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "5e41aca9541f43b3d6daec6e833137485b86344f",
+      "local_path": "site/repos/bclswl0827__Fuck-ChaoXing/",
+      "summary": "docs/repos/bclswl0827__Fuck-ChaoXing.md",
+      "html_url": "https://github.com/bclswl0827/Fuck-ChaoXing"
+    },
+    {
+      "slug": "kukuqi666__chaoxing-script-ai",
+      "full_name": "kukuqi666/chaoxing-script-ai",
+      "stars": 52,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "54e7892edcbc749566d23fc4ddf7837e024f0008",
+      "local_path": "site/repos/kukuqi666__chaoxing-script-ai/",
+      "summary": "docs/repos/kukuqi666__chaoxing-script-ai.md",
+      "html_url": "https://github.com/kukuqi666/chaoxing-script-ai"
+    },
+    {
+      "slug": "XilyFeAAAA__Chaoxing",
+      "full_name": "XilyFeAAAA/Chaoxing",
+      "stars": 50,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "570b5f9e2705372502d15af17800a9d304750a94",
+      "local_path": "site/repos/XilyFeAAAA__Chaoxing/",
+      "summary": "docs/repos/XilyFeAAAA__Chaoxing.md",
+      "html_url": "https://github.com/XilyFeAAAA/Chaoxing"
+    },
+    {
+      "slug": "chenhuilin2__chaoxing-work-export",
+      "full_name": "chenhuilin2/chaoxing-work-export",
+      "stars": 45,
+      "category": "数据导出",
+      "fetch_status": "ok",
+      "commit": "83dba24674d9ec49447946294e4e37f6ab43aa65",
+      "local_path": "site/repos/chenhuilin2__chaoxing-work-export/",
+      "summary": "docs/repos/chenhuilin2__chaoxing-work-export.md",
+      "html_url": "https://github.com/chenhuilin2/chaoxing-work-export"
+    },
+    {
+      "slug": "DanMo661__xuexitong-cli",
+      "full_name": "DanMo661/xuexitong-cli",
+      "stars": 44,
+      "category": "AI 与 MCP",
+      "fetch_status": "ok",
+      "commit": "57b12f04851d4e3daf22ef3e3e4654ca7cf41fcd",
+      "local_path": "site/repos/DanMo661__xuexitong-cli/",
+      "summary": "docs/repos/DanMo661__xuexitong-cli.md",
+      "html_url": "https://github.com/DanMo661/xuexitong-cli"
+    },
+    {
+      "slug": "HONGHUTECHNOLOGY__honghueasystudy",
+      "full_name": "HONGHUTECHNOLOGY/honghueasystudy",
+      "stars": 36,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "6bb4c61b62bf6b36af9f81ccf0e9855602e5d2d9",
+      "local_path": "site/repos/HONGHUTECHNOLOGY__honghueasystudy/",
+      "summary": "docs/repos/HONGHUTECHNOLOGY__honghueasystudy.md",
+      "html_url": "https://github.com/HONGHUTECHNOLOGY/honghueasystudy"
+    },
+    {
+      "slug": "sweetcornna__chaoxing-fanya",
+      "full_name": "sweetcornna/chaoxing-fanya",
+      "stars": 35,
+      "category": "桌面客户端",
+      "fetch_status": "ok",
+      "commit": "0db1275b34ae6fc2abf5a49803b5202a06843a54",
+      "local_path": "site/repos/sweetcornna__chaoxing-fanya/",
+      "summary": "docs/repos/sweetcornna__chaoxing-fanya.md",
+      "html_url": "https://github.com/sweetcornna/chaoxing-fanya"
+    },
+    {
+      "slug": "whyyy-404__ChaoXing-SuperSrarLearn",
+      "full_name": "whyyy-404/ChaoXing-SuperSrarLearn",
+      "stars": 32,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "962caf7ea2ba250cd6fd17303bc01be9fb33b17c",
+      "local_path": "site/repos/whyyy-404__ChaoXing-SuperSrarLearn/",
+      "summary": "docs/repos/whyyy-404__ChaoXing-SuperSrarLearn.md",
+      "html_url": "https://github.com/whyyy-404/ChaoXing-SuperSrarLearn"
+    },
+    {
+      "slug": "WannaBeCute__chaoxing-apk",
+      "full_name": "WannaBeCute/chaoxing-apk",
+      "stars": 30,
+      "category": "桌面客户端",
+      "fetch_status": "ok",
+      "commit": "7f7f2adba19835fb44f4f943e8badc2007a9fe69",
+      "local_path": "site/repos/WannaBeCute__chaoxing-apk/",
+      "summary": "docs/repos/WannaBeCute__chaoxing-apk.md",
+      "html_url": "https://github.com/WannaBeCute/chaoxing-apk"
+    },
+    {
+      "slug": "tzg-nz__ChaoxingAuto",
+      "full_name": "tzg-nz/ChaoxingAuto",
+      "stars": 28,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "5ae542f894d5afb2d66aef0d0fd1e22bac5ef2ed",
+      "local_path": "site/repos/tzg-nz__ChaoxingAuto/",
+      "summary": "docs/repos/tzg-nz__ChaoxingAuto.md",
+      "html_url": "https://github.com/tzg-nz/ChaoxingAuto"
+    },
+    {
+      "slug": "sxwxs__chaoxing_shuake",
+      "full_name": "sxwxs/chaoxing_shuake",
+      "stars": 26,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "9da911b983601be60d672782f8a3e9272785d378",
+      "local_path": "site/repos/sxwxs__chaoxing_shuake/",
+      "summary": "docs/repos/sxwxs__chaoxing_shuake.md",
+      "html_url": "https://github.com/sxwxs/chaoxing_shuake"
+    },
+    {
+      "slug": "Khihl-lucky__ChaoXing-AutoAnswer",
+      "full_name": "Khihl-lucky/ChaoXing-AutoAnswer",
+      "stars": 26,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "6e89dfe5325c73ae5ee32c59d3a2af2d8c019729",
+      "local_path": "site/repos/Khihl-lucky__ChaoXing-AutoAnswer/",
+      "summary": "docs/repos/Khihl-lucky__ChaoXing-AutoAnswer.md",
+      "html_url": "https://github.com/Khihl-lucky/ChaoXing-AutoAnswer"
+    },
+    {
+      "slug": "LeoChen98__chaoxing",
+      "full_name": "LeoChen98/chaoxing",
+      "stars": 25,
+      "category": "浏览器脚本",
+      "fetch_status": "ok",
+      "commit": "8ec4f306274fa684042728a5c3533fe785617087",
+      "local_path": "site/repos/LeoChen98__chaoxing/",
+      "summary": "docs/repos/LeoChen98__chaoxing.md",
+      "html_url": "https://github.com/LeoChen98/chaoxing"
+    },
+    {
+      "slug": "vibe-GIF__chaoxing",
+      "full_name": "vibe-GIF/chaoxing",
+      "stars": 21,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "a1c02cf294118440ae0bd1e441689460ad2a7e88",
+      "local_path": "site/repos/vibe-GIF__chaoxing/",
+      "summary": "docs/repos/vibe-GIF__chaoxing.md",
+      "html_url": "https://github.com/vibe-GIF/chaoxing"
+    },
+    {
+      "slug": "ziweni__ChaoXing",
+      "full_name": "ziweni/ChaoXing",
+      "stars": 19,
+      "category": "协议自动化",
+      "fetch_status": "ok",
+      "commit": "8866198b8d5bc0702801045951769b5639f84fb3",
+      "local_path": "site/repos/ziweni__ChaoXing/",
+      "summary": "docs/repos/ziweni__ChaoXing.md",
+      "html_url": "https://github.com/ziweni/ChaoXing"
+    }
+  ]
+}

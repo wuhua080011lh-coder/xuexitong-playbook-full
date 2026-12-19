@@ -1,0 +1,107 @@
+# 学习通 / 超星自动化知识库
+
+> 一个纯静态、可离线浏览的站点：镜像 GitHub 上「学习通刷课 / 超星自动化」相关开源项目，
+> 并整理一套「浏览器同源接口」的实操方法论。同时面向人阅读与 AI Agent 执行。
+
+任何 AI Agent 拿到本站点地址或目录后，必须先读 AGENTS.md，再读方法论目录，然后才可动手。
+动手前先只读确认登录态与任务点状态；遇到登录、验证码、页面状态不确定立刻暂停并询问用户；
+提交类操作逐项执行并回查，结果不明不得重放。
+
+生成时间：2026-12-19T10:12:02.913Z
+镜像仓库：55 个（成功 55 个）
+
+## 入口
+
+- [AGENTS.md](AGENTS.md)：AI 行为规则与红线（必读）
+- [index.html](index.html)：仓库总览（搜索 / 分类 / 排序 / 筛选）
+- [methodology.html](methodology.html)：方法论正文
+- [ai-guide.html](ai-guide.html)：怎么让 AI 按站点执行任务
+- [manifest.json](manifest.json)：站点机器可读清单
+- [data/repos.json](../data/repos.json)：仓库清单结构化数据
+
+## 方法论（docs/methodology/）
+
+- [原理总览：学习通任务点自动化的两条路线](docs/methodology/01-原理总览.md)：docs/methodology/01-原理总览.md
+- [环境与登录](docs/methodology/02-环境与登录.md)：docs/methodology/02-环境与登录.md
+- [数据结构与任务点](docs/methodology/03-数据结构与任务点.md)：docs/methodology/03-数据结构与任务点.md
+- [章节测验全流程](docs/methodology/04-章节测验全流程.md)：docs/methodology/04-章节测验全流程.md
+- [投票与问卷](docs/methodology/05-投票与问卷.md)：docs/methodology/05-投票与问卷.md
+- [视频与文档任务点](docs/methodology/06-视频与文档任务点.md)：docs/methodology/06-视频与文档任务点.md
+- [频率控制与合规边界](docs/methodology/07-风控与合规.md)：docs/methodology/07-风控与合规.md
+- [常见问题与排查顺序](docs/methodology/08-常见问题.md)：docs/methodology/08-常见问题.md
+
+## 仓库分类
+
+- 协议自动化：19 个
+- 浏览器脚本：12 个
+- 签到专项：12 个
+- 桌面客户端：5 个
+- 题库与答题：3 个
+- 资源下载：1 个
+- 资料汇总：1 个
+- 数据导出：1 个
+- AI 与 MCP：1 个
+
+## 镜像仓库（按 Star 排序）
+
+- [ocsjs/ocsjs](https://github.com/ocsjs/ocsjs) — ★6219 · TypeScript · MIT · 已镜像 · 摘要 docs/repos/ocsjs__ocsjs.md · 本地 site/repos/ocsjs__ocsjs/
+- [chaolucky18/xuexitongScript](https://github.com/chaolucky18/xuexitongScript) — ★4670 · JavaScript · 未声明 · 已镜像 · 摘要 docs/repos/chaolucky18__xuexitongScript.md · 本地 site/repos/chaolucky18__xuexitongScript/
+- [Samueli924/chaoxing](https://github.com/Samueli924/chaoxing) — ★4084 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/Samueli924__chaoxing.md · 本地 site/repos/Samueli924__chaoxing/
+- [CodFrm/cxmooc-tools](https://github.com/CodFrm/cxmooc-tools) — ★2783 · TypeScript · MIT · 已镜像 · 摘要 docs/repos/CodFrm__cxmooc-tools.md · 本地 site/repos/CodFrm__cxmooc-tools/
+- [aquamarine5/ChaoxingSignFaker](https://github.com/aquamarine5/ChaoxingSignFaker) — ★1970 · Kotlin · AGPL-3.0 · 已镜像 · 摘要 docs/repos/aquamarine5__ChaoxingSignFaker.md · 本地 site/repos/aquamarine5__ChaoxingSignFaker/
+- [cxOrz/chaoxing-signin](https://github.com/cxOrz/chaoxing-signin) — ★1843 · TypeScript · MIT · 已镜像 · 摘要 docs/repos/cxOrz__chaoxing-signin.md · 本地 site/repos/cxOrz__chaoxing-signin/
+- [lispringing/SuperStar](https://github.com/lispringing/SuperStar) — ★995 · Python · 未声明 · 已镜像 · 摘要 docs/repos/lispringing__SuperStar.md · 本地 site/repos/lispringing__SuperStar/
+- [Dainoar/SuperAutoStudy](https://github.com/Dainoar/SuperAutoStudy) — ★913 · Java · Apache-2.0 · 已镜像 · 摘要 docs/repos/Dainoar__SuperAutoStudy.md · 本地 site/repos/Dainoar__SuperAutoStudy/
+- [AneryCoft/course_helper](https://github.com/AneryCoft/course_helper) — ★720 · Dart · GPL-3.0 · 已镜像 · 摘要 docs/repos/AneryCoft__course_helper.md · 本地 site/repos/AneryCoft__course_helper/
+- [eric-gitta-moore/chaoxing-sign-app](https://github.com/eric-gitta-moore/chaoxing-sign-app) — ★639 · TypeScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/eric-gitta-moore__chaoxing-sign-app.md · 本地 site/repos/eric-gitta-moore__chaoxing-sign-app/
+- [yatori-dev/yatori-go-console](https://github.com/yatori-dev/yatori-go-console) — ★634 · HTML · MIT · 已镜像 · 摘要 docs/repos/yatori-dev__yatori-go-console.md · 本地 site/repos/yatori-dev__yatori-go-console/
+- [yuban10703/chaoxingsign](https://github.com/yuban10703/chaoxingsign) — ★611 · Python · 未声明 · 已镜像 · 摘要 docs/repos/yuban10703__chaoxingsign.md · 本地 site/repos/yuban10703__chaoxingsign/
+- [unraous/uxuescript](https://github.com/unraous/uxuescript) — ★535 · JavaScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/unraous__uxuescript.md · 本地 site/repos/unraous__uxuescript/
+- [ColdThunder11/ChaoXingDownload](https://github.com/ColdThunder11/ChaoXingDownload) — ★489 · JavaScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/ColdThunder11__ChaoXingDownload.md · 本地 site/repos/ColdThunder11__ChaoXingDownload/
+- [3425734131/GoodSign](https://github.com/3425734131/GoodSign) — ★456 · Java · 未声明 · 已镜像 · 摘要 docs/repos/3425734131__GoodSign.md · 本地 site/repos/3425734131__GoodSign/
+- [liuyunfz/chaoxing_tool](https://github.com/liuyunfz/chaoxing_tool) — ★420 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/liuyunfz__chaoxing_tool.md · 本地 site/repos/liuyunfz__chaoxing_tool/
+- [lifegpc/fuckchaoxing](https://github.com/lifegpc/fuckchaoxing) — ★363 · JavaScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/lifegpc__fuckchaoxing.md · 本地 site/repos/lifegpc__fuckchaoxing/
+- [Xposed-Modules-Repo/com.yinshibai.chaoxingx](https://github.com/Xposed-Modules-Repo/com.yinshibai.chaoxingx) — ★361 · — · 未声明 · 已镜像 · 摘要 docs/repos/Xposed-Modules-Repo__com.yinshibai.chaoxingx.md · 本地 site/repos/Xposed-Modules-Repo__com.yinshibai.chaoxingx/
+- [purpleru/AutoStudy](https://github.com/purpleru/AutoStudy) — ★338 · JavaScript · ISC · 已镜像 · 摘要 docs/repos/purpleru__AutoStudy.md · 本地 site/repos/purpleru__AutoStudy/
+- [notnotype/xxt](https://github.com/notnotype/xxt) — ★318 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/notnotype__xxt.md · 本地 site/repos/notnotype__xxt/
+- [destoryD/chaoxing-api](https://github.com/destoryD/chaoxing-api) — ★271 · — · MIT · 已镜像 · 摘要 docs/repos/destoryD__chaoxing-api.md · 本地 site/repos/destoryD__chaoxing-api/
+- [DaRin1403/xuexitong-autostudy](https://github.com/DaRin1403/xuexitong-autostudy) — ★247 · JavaScript · MIT · 已镜像 · 摘要 docs/repos/DaRin1403__xuexitong-autostudy.md · 本地 site/repos/DaRin1403__xuexitong-autostudy/
+- [clansty/superstar-checkin](https://github.com/clansty/superstar-checkin) — ★225 · Nix · GPL-3.0 · 已镜像 · 摘要 docs/repos/clansty__superstar-checkin.md · 本地 site/repos/clansty__superstar-checkin/
+- [LnYo-Cly/ChaoXingAutoSign](https://github.com/LnYo-Cly/ChaoXingAutoSign) — ★210 · Python · 未声明 · 已镜像 · 摘要 docs/repos/LnYo-Cly__ChaoXingAutoSign.md · 本地 site/repos/LnYo-Cly__ChaoXingAutoSign/
+- [SocialSisterYi/xuexiaoyi-to-xuexitong-tampermonkey-proxy](https://github.com/SocialSisterYi/xuexiaoyi-to-xuexitong-tampermonkey-proxy) — ★209 · Python · MIT · 已镜像 · 摘要 docs/repos/SocialSisterYi__xuexiaoyi-to-xuexitong-tampermonkey-proxy.md · 本地 site/repos/SocialSisterYi__xuexiaoyi-to-xuexitong-tampermonkey-proxy/
+- [kuizuo/chaoxing-sign](https://github.com/kuizuo/chaoxing-sign) — ★209 · TypeScript · MIT · 已镜像 · 摘要 docs/repos/kuizuo__chaoxing-sign.md · 本地 site/repos/kuizuo__chaoxing-sign/
+- [miraitowa/zhihuishu-chaoxingerya-shuake](https://github.com/miraitowa/zhihuishu-chaoxingerya-shuake) — ★202 · — · 未声明 · 已镜像 · 摘要 docs/repos/miraitowa__zhihuishu-chaoxingerya-shuake.md · 本地 site/repos/miraitowa__zhihuishu-chaoxingerya-shuake/
+- [zhu-hailin/chaoxing-ai-assistant](https://github.com/zhu-hailin/chaoxing-ai-assistant) — ★190 · JavaScript · MIT · 已镜像 · 摘要 docs/repos/zhu-hailin__chaoxing-ai-assistant.md · 本地 site/repos/zhu-hailin__chaoxing-ai-assistant/
+- [EnderWolf006/XBT](https://github.com/EnderWolf006/XBT) — ★162 · TypeScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/EnderWolf006__XBT.md · 本地 site/repos/EnderWolf006__XBT/
+- [Levitans/XueXiTongAutoFlush](https://github.com/Levitans/XueXiTongAutoFlush) — ★116 · Python · 未声明 · 已镜像 · 摘要 docs/repos/Levitans__XueXiTongAutoFlush.md · 本地 site/repos/Levitans__XueXiTongAutoFlush/
+- [lyj0309/chaoxing-xuexitong-autoflush](https://github.com/lyj0309/chaoxing-xuexitong-autoflush) — ★106 · JavaScript · 未声明 · 已镜像 · 摘要 docs/repos/lyj0309__chaoxing-xuexitong-autoflush.md · 本地 site/repos/lyj0309__chaoxing-xuexitong-autoflush/
+- [Pybsama/Caochaoxing](https://github.com/Pybsama/Caochaoxing) — ★92 · Kotlin · AGPL-3.0 · 已镜像 · 摘要 docs/repos/Pybsama__Caochaoxing.md · 本地 site/repos/Pybsama__Caochaoxing/
+- [pang-qin/chaoxing-toolkit](https://github.com/pang-qin/chaoxing-toolkit) — ★82 · JavaScript · 未声明 · 已镜像 · 摘要 docs/repos/pang-qin__chaoxing-toolkit.md · 本地 site/repos/pang-qin__chaoxing-toolkit/
+- [March-OwO/Xuexitong-LLM-Assistant](https://github.com/March-OwO/Xuexitong-LLM-Assistant) — ★82 · JavaScript · MIT · 已镜像 · 摘要 docs/repos/March-OwO__Xuexitong-LLM-Assistant.md · 本地 site/repos/March-OwO__Xuexitong-LLM-Assistant/
+- [SSmJaE/XueXiTongSign_Electron](https://github.com/SSmJaE/XueXiTongSign_Electron) — ★80 · JavaScript · 未声明 · 已镜像 · 摘要 docs/repos/SSmJaE__XueXiTongSign_Electron.md · 本地 site/repos/SSmJaE__XueXiTongSign_Electron/
+- [KirigiriSuzumiya/XueXiTong_web](https://github.com/KirigiriSuzumiya/XueXiTong_web) — ★78 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/KirigiriSuzumiya__XueXiTong_web.md · 本地 site/repos/KirigiriSuzumiya__XueXiTong_web/
+- [RainySY/chaoxing-xuexitong-autoflush](https://github.com/RainySY/chaoxing-xuexitong-autoflush) — ★73 · — · 未声明 · 已镜像 · 摘要 docs/repos/RainySY__chaoxing-xuexitong-autoflush.md · 本地 site/repos/RainySY__chaoxing-xuexitong-autoflush/
+- [Closty/chaoxing](https://github.com/Closty/chaoxing) — ★71 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/Closty__chaoxing.md · 本地 site/repos/Closty__chaoxing/
+- [chettoy/FxxkStar](https://github.com/chettoy/FxxkStar) — ★66 · Python · AGPL-3.0 · 已镜像 · 摘要 docs/repos/chettoy__FxxkStar.md · 本地 site/repos/chettoy__FxxkStar/
+- [yatori-dev/yatori-go-core](https://github.com/yatori-dev/yatori-go-core) — ★61 · Go · MIT · 已镜像 · 摘要 docs/repos/yatori-dev__yatori-go-core.md · 本地 site/repos/yatori-dev__yatori-go-core/
+- [bclswl0827/Fuck-ChaoXing](https://github.com/bclswl0827/Fuck-ChaoXing) — ★57 · JavaScript · MIT · 已镜像 · 摘要 docs/repos/bclswl0827__Fuck-ChaoXing.md · 本地 site/repos/bclswl0827__Fuck-ChaoXing/
+- [kukuqi666/chaoxing-script-ai](https://github.com/kukuqi666/chaoxing-script-ai) — ★52 · JavaScript · 未声明 · 已镜像 · 摘要 docs/repos/kukuqi666__chaoxing-script-ai.md · 本地 site/repos/kukuqi666__chaoxing-script-ai/
+- [XilyFeAAAA/Chaoxing](https://github.com/XilyFeAAAA/Chaoxing) — ★50 · Python · 未声明 · 已镜像 · 摘要 docs/repos/XilyFeAAAA__Chaoxing.md · 本地 site/repos/XilyFeAAAA__Chaoxing/
+- [chenhuilin2/chaoxing-work-export](https://github.com/chenhuilin2/chaoxing-work-export) — ★45 · TypeScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/chenhuilin2__chaoxing-work-export.md · 本地 site/repos/chenhuilin2__chaoxing-work-export/
+- [DanMo661/xuexitong-cli](https://github.com/DanMo661/xuexitong-cli) — ★44 · Python · MIT · 已镜像 · 摘要 docs/repos/DanMo661__xuexitong-cli.md · 本地 site/repos/DanMo661__xuexitong-cli/
+- [HONGHUTECHNOLOGY/honghueasystudy](https://github.com/HONGHUTECHNOLOGY/honghueasystudy) — ★36 · JavaScript · MIT · 已镜像 · 摘要 docs/repos/HONGHUTECHNOLOGY__honghueasystudy.md · 本地 site/repos/HONGHUTECHNOLOGY__honghueasystudy/
+- [sweetcornna/chaoxing-fanya](https://github.com/sweetcornna/chaoxing-fanya) — ★35 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/sweetcornna__chaoxing-fanya.md · 本地 site/repos/sweetcornna__chaoxing-fanya/
+- [whyyy-404/ChaoXing-SuperSrarLearn](https://github.com/whyyy-404/ChaoXing-SuperSrarLearn) — ★32 · JavaScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/whyyy-404__ChaoXing-SuperSrarLearn.md · 本地 site/repos/whyyy-404__ChaoXing-SuperSrarLearn/
+- [WannaBeCute/chaoxing-apk](https://github.com/WannaBeCute/chaoxing-apk) — ★30 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/WannaBeCute__chaoxing-apk.md · 本地 site/repos/WannaBeCute__chaoxing-apk/
+- [tzg-nz/ChaoxingAuto](https://github.com/tzg-nz/ChaoxingAuto) — ★28 · Python · 未声明 · 已镜像 · 摘要 docs/repos/tzg-nz__ChaoxingAuto.md · 本地 site/repos/tzg-nz__ChaoxingAuto/
+- [sxwxs/chaoxing_shuake](https://github.com/sxwxs/chaoxing_shuake) — ★26 · Python · MIT · 已镜像 · 摘要 docs/repos/sxwxs__chaoxing_shuake.md · 本地 site/repos/sxwxs__chaoxing_shuake/
+- [Khihl-lucky/ChaoXing-AutoAnswer](https://github.com/Khihl-lucky/ChaoXing-AutoAnswer) — ★26 · JavaScript · MIT · 已镜像 · 摘要 docs/repos/Khihl-lucky__ChaoXing-AutoAnswer.md · 本地 site/repos/Khihl-lucky__ChaoXing-AutoAnswer/
+- [LeoChen98/chaoxing](https://github.com/LeoChen98/chaoxing) — ★25 · JavaScript · GPL-3.0 · 已镜像 · 摘要 docs/repos/LeoChen98__chaoxing.md · 本地 site/repos/LeoChen98__chaoxing/
+- [vibe-GIF/chaoxing](https://github.com/vibe-GIF/chaoxing) — ★21 · Python · GPL-3.0 · 已镜像 · 摘要 docs/repos/vibe-GIF__chaoxing.md · 本地 site/repos/vibe-GIF__chaoxing/
+- [ziweni/ChaoXing](https://github.com/ziweni/ChaoXing) — ★19 · Python · GPL-2.0 · 已镜像 · 摘要 docs/repos/ziweni__ChaoXing.md · 本地 site/repos/ziweni__ChaoXing/
+
+## 说明
+
+- 本站点为纯静态页面，不发起任何外部网络请求。
+- 第三方仓库版权归原作者所有，镜像保留原 README 与 LICENSE，摘要为二次整理，不冒充原创。
+- 内容仅供学习与技术交流；不得用于考试作弊、伪造签到、绕过监考或代刷牟利。

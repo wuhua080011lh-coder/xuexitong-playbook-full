@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学习通自动化知识库 · 仓库镜像与方法论</title>
+<meta name="description" content="超星学习通 / 学小易自动化相关开源项目的本地离线镜像，以及浏览器同源接口实操方法论。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">学</span>
+      <span class="brand-text">学习通自动化知识库</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">仓库</a>
+      <a href="methodology.html">方法论</a>
+      <a href="ai-guide.html">给 AI 用</a>
+      <a href="repos/" target="_blank" rel="noopener">本地镜像</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">Offline Mirror · 2026</div>
+    <h1>学习通 / 超星自动化：仓库镜像与实操方法论</h1>
+    <p class="lede">
+      这里把 GitHub 上「学习通刷课 / 超星自动化」相关项目做了本地离线镜像，并整理出一套
+      <strong>浏览器同源接口</strong>的实操方法论。全部内容不依赖任何外网请求，双击
+      <code>index.html</code> 即可浏览；同时提供 <code>AGENTS.md</code> 与 <code>llms.txt</code>，
+      可直接交给 AI Agent 按方法论执行任务。
+    </p>
+    <div class="stats">
+      <div>
+        <div class="stat-num" id="stat-total">—</div>
+        <div class="stat-label">镜像仓库</div>
+      </div>
+      <div>
+        <div class="stat-num" id="stat-stars">—</div>
+        <div class="stat-label">累计 Star</div>
+      </div>
+      <div>
+        <div class="stat-num" id="stat-cats">—</div>
+        <div class="stat-label">分类</div>
+      </div>
+      <div>
+        <div class="stat-num" id="stat-updated">—</div>
+        <div class="stat-label">最近生成</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="toolbar">
+    <div class="toolbar-inner">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="q" type="search" placeholder="搜索仓库名、作者、描述、语言…" autocomplete="off" aria-label="搜索仓库">
+      </div>
+      <select id="cat" aria-label="按分类筛选">
+        <option value="">全部分类</option>
+      </select>
+      <select id="sort" aria-label="排序方式">
+        <option value="stars">按 Star 排序</option>
+        <option value="updated">按更新时间排序</option>
+        <option value="name">按名称排序</option>
+      </select>
+      <select id="status" aria-label="按镜像状态筛选">
+        <option value="">全部状态</option>
+        <option value="ok">镜像成功</option>
+        <option value="failed">下载失败</option>
+      </select>
+      <button class="btn" id="reset" type="button">重置</button>
+    </div>
+  </section>
+
+  <div class="count-line" id="count-line">正在加载仓库清单…</div>
+
+  <div class="repo-grid" id="grid" hidden></div>
+
+  <div class="empty" id="empty" hidden>
+    <strong>没有匹配的仓库</strong>
+    试试换一个关键词，或点「重置」清空筛选条件。
+  </div>
+
+  <div class="note note-warn" id="notice" hidden></div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>本站为纯静态离线镜像，不发起任何外部网络请求。</span>
+    <span>内容仅供学习与技术交流 · 请遵守学校规定与平台用户协议</span>
+  </div>
+</footer>
+
+<script src="data/repos.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/index.js"></script>
+</body>
+</html>

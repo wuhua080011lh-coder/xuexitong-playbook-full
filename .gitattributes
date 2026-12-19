@@ -1,0 +1,22 @@
+# 保留镜像文件的原始字节，不做换行转换，确保与上游仓库一致
+* -text
+
+# 第三方仓库源码不计入本项目的语言统计
+site/repos/** linguist-vendored=true
+site/data/repos/** linguist-vendored=true
+
+# 明确标记二进制文件
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.exe binary
+*.dll binary
+*.otf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.onnx binary

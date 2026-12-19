@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仓库详情 · 学习通自动化知识库</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">学</span>
+      <span class="brand-text">学习通自动化知识库</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">仓库</a>
+      <a href="methodology.html">方法论</a>
+      <a href="ai-guide.html">给 AI 用</a>
+      <a href="repos/" target="_blank" rel="noopener">本地镜像</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div id="loading" style="padding:64px 0;color:var(--ink-3)">正在加载仓库数据…</div>
+
+  <div id="content" hidden>
+    <section class="detail-head">
+      <div class="crumb">
+        <a href="index.html">全部仓库</a><span>/</span><span id="crumb-cat">—</span>
+      </div>
+      <h1 class="repo-title" id="title"></h1>
+      <p class="repo-sub" id="sub"></p>
+      <div class="meta-row" id="meta"></div>
+      <div class="action-row" id="actions"></div>
+    </section>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-panel="summary" role="tab">要点摘要</button>
+      <button class="tab" data-panel="readme" role="tab">README</button>
+      <button class="tab" data-panel="source" role="tab">源码浏览</button>
+      <button class="tab" data-panel="meta" role="tab">元数据</button>
+    </div>
+
+    <section class="panel" data-panel="summary">
+      <div class="md" id="summary"></div>
+    </section>
+
+    <section class="panel" data-panel="readme" hidden>
+      <div class="note" id="readme-note" hidden></div>
+      <div class="md" id="readme"></div>
+    </section>
+
+    <section class="panel" data-panel="source" hidden>
+      <div class="note">
+        点击文件名查看内容。二进制文件与超过大小上限的文件未内联，可直接到本地镜像目录
+        <code id="local-hint">repos/</code> 下打开。
+      </div>
+      <div class="tree" id="tree"></div>
+      <div id="viewer" hidden style="margin-top:16px">
+        <div class="viewer-head">
+          <span class="path" id="vpath"></span>
+          <button class="copy-btn" type="button" id="vcopy">复制</button>
+        </div>
+        <pre class="code" id="vcode"></pre>
+      </div>
+    </section>
+
+    <section class="panel" data-panel="meta" hidden>
+      <div class="md" id="meta-table"></div>
+    </section>
+
+    <div style="height:64px"></div>
+  </div>
+
+  <div id="error" class="empty" hidden>
+    <strong>找不到这个仓库</strong>
+    请从 <a href="index.html">仓库列表</a> 重新进入。
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>第三方仓库内容版权归原作者所有，请遵守各自 LICENSE。</span>
+    <span>内容仅供学习与技术交流</span>
+  </div>
+</footer>
+
+<script src="data/repos.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/md.js"></script>
+<script src="assets/repo.js"></script>
+</body>
+</html>

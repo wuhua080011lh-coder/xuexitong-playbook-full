@@ -1,0 +1,12 @@
+# 抓取过程的原始缓存、历史归档、临时资料（不随仓库分发）
+data/_raw/
+legacy/
+.screenshots/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log
