@@ -1,0 +1,26 @@
+*.iml
+.gradle
+/.idea/
+/_git.log
+/_gitpath.txt
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.kotlin
+# Python 字节码缓存
+__pycache__/
+*.py[cod]
+# 本地构建产物（APK / 源码归档），不随仓库分发
+/dist/
+# 本地 AI 助手的工作缓存（含本机路径等，不随仓库分发）
+/.workbuddy/
